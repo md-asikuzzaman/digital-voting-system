@@ -1,3 +1,6 @@
+// Prisma schema for a Digital Voting System using MongoDB
+// After editing: run `prisma db push` to sync with your MongoDB database
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,129 +10,72 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Address {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  fullName  String?
-  phone     String?
-  address   String?
-  city      String?
-  zipCode   String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user   User   @relation(fields: [userId], references: [id])
-  userId String @unique @db.ObjectId
-
-  @@map("address")
+// Roles for users
+enum Role {
+  voter
+  admin
 }
 
-// Order related models
-model Order {
-  id        String      @id @default(auto()) @map("_id") @db.ObjectId
-  fullName  String
-  phone     String
-  address   String
-  city      String
-  zipCode   String
-  createdAt DateTime    @default(now())
-  items     OrderItem[]
-
-  @@map("orders")
-}
-
-model OrderItem {
-  id               String @id @default(auto()) @map("_id") @db.ObjectId
-  productId        String
-  title            String
-  image            String
-  quantity         Int
-  price            Float
-  brand            String
-  medicineType     String
-  medicineQuantity String
-
-  orderId String @db.ObjectId
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  @@map("order_items")
-}
-
-// Product related models
-model Product {
-  id               String @id @default(auto()) @map("_id") @db.ObjectId
-  title            String
-  slug             String
-  price            Float
-  image            String
-  brand            String
-  medicineType     String
-  medicineQuantity String
-  rating           Float?
-  description      String
-
-  @@map("products")
-}
-
-// User related models
-model Account {
-  id                String  @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String  @db.ObjectId
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String? @db.String
-  access_token      String? @db.String
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.String
-  session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-  @@map("accounts")
-}
-
-model Session {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  sessionToken String   @unique
-  userId       String   @db.ObjectId
-  expires      DateTime
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("sessions")
+// Status of an election
+enum ElectionStatus {
+  upcoming
+  active
+  finished
 }
 
 model User {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  name          String?
-  email         String?   @unique
-  password      String?
-  role          Role      @default(user)
-  address       Address?
-  emailVerified DateTime? @map("email_verified")
-  image         String?
-
-  accounts  Account[]
-  sessions  Session[]
-  addressId String?   @db.ObjectId
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  password  String // hashed password
+  role      Role     @default(voter)
+  votes     Vote[]   @relation("VoterVotes")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("users")
 }
 
-enum Role {
-  user
-  admin
+model Election {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  status      ElectionStatus @default(upcoming)
+  candidates  Candidate[]    @relation("ElectionCandidates")
+  votes       Vote[]         @relation("ElectionVotes")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@map("elections")
 }
 
-model VerificationToken {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  identifier String
-  token      String   @unique
-  expires    DateTime
+model Candidate {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  election    Election @relation(fields: [electionId], references: [id], name: "ElectionCandidates")
+  electionId  String   @db.ObjectId
+  votes       Vote[]   @relation("CandidateVotes")
+  votesCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  @@unique([identifier, token])
-  @@map("verification_tokens")
+  @@map("candidates")
+}
+
+model Vote {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  voter       User      @relation(fields: [voterId], references: [id], name: "VoterVotes")
+  voterId     String    @db.ObjectId
+  candidate   Candidate @relation(fields: [candidateId], references: [id], name: "CandidateVotes")
+  candidateId String    @db.ObjectId
+  election    Election  @relation(fields: [electionId], references: [id], name: "ElectionVotes")
+  electionId  String    @db.ObjectId
+  createdAt   DateTime  @default(now())
+
+  // Ensure a voter can only vote once per election
+  @@unique([voterId, electionId], map: "unique_voter_election")
+  @@map("votes")
 }

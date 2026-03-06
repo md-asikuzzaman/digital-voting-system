@@ -71,16 +71,9 @@ export async function POST(
  * @route GET /api/products
  * @desc Get all products
  */
-export async function GET(): Promise<NextResponse<ApiResponse<Product[]>>> {
-  try {
-    const products = await prisma.product.findMany();
-
-    return NextResponse.json({ success: true, data: products });
-  } catch (error) {
-    console.error("[PRODUCT_GET_ERROR]", error);
-    return NextResponse.json(
-      { success: false, error: "Internal server error." },
-      { status: 500 }
-    );
-  }
+export async function GET() {
+  return NextResponse.json(
+    { success: false, error: "Products are removed" },
+    { status: 404 }
+  );
 }

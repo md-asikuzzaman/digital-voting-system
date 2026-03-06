@@ -1,33 +1,20 @@
 import Container from "@/components/shared/Container";
 import Heading from "@/components/shared/Heading";
 import { ProductCard } from "@/components/shared/ProductCard";
-import { Product } from "@prisma/client";
 
 export const revalidate = 60;
 
-type ProductsApiResponse = {
-  success: boolean;
-  data: Product[];
-};
+// Products page removed for voting app. Keep placeholder route to avoid 404s.
 
-export default async function ProductsPage() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/products`, {
-    next: { revalidate: 60 },
-  });
-  const products: ProductsApiResponse = await res.json();
-
+export default function ProductsPage() {
   return (
     <section className="mt-12 px-4">
-      <Container className="bg-white py-10 px-6 sm:px-10 rounded-2xl shadow-md hover:shadow-lg transition-shadow border border-gray-100">
-        <Heading text="All Products" />
-
-        {/* Products list */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
-          {products.data.map((product) => (
-            <ProductCard key={product.id} {...product} />
-          ))}
-        </div>
-      </Container>
+      <div className="max-w-4xl mx-auto p-6 bg-white rounded shadow">
+        <h2 className="text-lg font-semibold">Products removed</h2>
+        <p className="text-sm text-muted-foreground">
+          This section was removed as it's not part of the voting system.
+        </p>
+      </div>
     </section>
   );
 }
