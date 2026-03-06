@@ -1,63 +1,149 @@
-"use client";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { CreateElectionForm } from "./_components/CreateElectionForm";
+import { ElectionActions } from "./_components/ElectionActions";
 
-import { useState } from "react";
-import axios from "axios";
 
-export default function AdminPage() {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+export default async function AdminPage() {
+  const session = await auth();
 
-  async function createElection(e: React.FormEvent) {
-    e.preventDefault();
-    try {
-      const res = await axios.post("/api/elections", {
-        title,
-        description,
-        startDate,
-        endDate,
-      });
-      if (res.status === 201) {
-        alert("Election created");
-      }
-    } catch (err: any) {
-      alert(err?.response?.data?.error || "Failed");
-    }
+  if (!session || session.user?.role !== "admin") {
+    redirect("/auth/admin-login");
   }
 
+  // Fetch all elections with candidates and vote counts
+  const elections = await prisma.election.findMany({
+    include: {
+      candidates: true,
+      _count: {
+        select: { votes: true },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Admin Dashboard</h1>
-      <form onSubmit={createElection} className="space-y-3 max-w-lg">
-        <input
-          className="w-full p-2 border"
-          placeholder="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <textarea
-          className="w-full p-2 border"
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <input
-          className="w-full p-2 border"
-          type="datetime-local"
-          value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
-        />
-        <input
-          className="w-full p-2 border"
-          type="datetime-local"
-          value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
-        />
-        <button className="px-4 py-2 bg-green-600 text-white rounded">
-          Create Election
-        </button>
-      </form>
+    <div className="container mx-auto py-8 px-4">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
+        <p className="text-muted-foreground">
+          Manage elections, candidates, and view voting results.
+        </p>
+      </div>
+
+      {/* Create Election Section */}
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle>Create New Election</CardTitle>
+          <CardDescription>
+            Set up a new election with title, dates, and description.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CreateElectionForm />
+        </CardContent>
+      </Card>
+
+      {/* Elections List */}
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold mb-4">All Elections</h2>
+        {elections.length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <p className="text-muted-foreground">
+                No elections created yet. Create your first election above!
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4">
+            {elections.map((election) => (
+              <Card key={election.id}>
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <CardTitle className="text-xl">
+                          {election.title}
+                        </CardTitle>
+                        <Badge
+                          variant={
+                            election.status === "active"
+                              ? "default"
+                              : election.status === "upcoming"
+                                ? "secondary"
+                                : "outline"
+                          }
+                        >
+                          {election.status}
+                        </Badge>
+                      </div>
+                      <CardDescription className="mb-3">
+                        {election.description || "No description"}
+                      </CardDescription>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Start Date</p>
+                          <p className="font-medium">
+                            {new Date(election.startDate).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">End Date</p>
+                          <p className="font-medium">
+                            {new Date(election.endDate).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Candidates</p>
+                          <p className="font-medium">
+                            {election.candidates.length}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Total Votes</p>
+                          <p className="font-medium">{election._count.votes}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href={`/admin/elections/${election.id}`}>
+                      <Button variant="default" size="sm">
+                        Manage Candidates
+                      </Button>
+                    </Link>
+                    <Link href={`/results/${election.id}`}>
+                      <Button variant="outline" size="sm">
+                        View Results
+                      </Button>
+                    </Link>
+                    <ElectionActions
+                      electionId={election.id}
+                      currentStatus={election.status}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 
 import { signOut, useSession } from "next-auth/react";
 
-// Menu items.
+// Menu items for voting system admin
 const items = [
   {
     title: "Home",
@@ -41,23 +41,18 @@ const items = [
     icon: Home,
   },
   {
-    title: "Orders",
-    url: "/admin/orders",
+    title: "Elections",
+    url: "/admin/elections",
     icon: Inbox,
   },
   {
-    title: "Add Product",
-    url: "/admin/product",
-    icon: Inbox,
-  },
-  {
-    title: "Calendar",
-    url: "/admin/calendar",
+    title: "Candidates",
+    url: "/admin/candidates",
     icon: Calendar,
   },
   {
-    title: "Search",
-    url: "/admin/search",
+    title: "Results",
+    url: "/admin/results",
     icon: Search,
   },
   {
@@ -85,7 +80,7 @@ export function AppSidebar() {
                     asChild
                     className={cn(
                       pathname === item.url &&
-                        "bg-slate-900 hover:bg-slate-900 text-white hover:text-white"
+                        "bg-slate-900 hover:bg-slate-900 text-white hover:text-white",
                     )}
                   >
                     <Link href={item.url}>

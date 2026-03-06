@@ -43,7 +43,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           id: user.id,
           name: user.name,
           email: user.email,
-          image: user.image,
           role: user.role,
         };
       },
@@ -79,6 +78,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.role = token.role as string;
       }
       return session;
+    },
+    async redirect({ url, baseUrl }) {
+      // If there's a callbackUrl in the URL, use it
+      if (url.startsWith(baseUrl)) {
+        return url;
+      }
+      // If it's a relative URL, prepend baseUrl
+      if (url.startsWith("/")) {
+        return `${baseUrl}${url}`;
+      }
+      // Default to home page
+      return baseUrl;
     },
   },
 });

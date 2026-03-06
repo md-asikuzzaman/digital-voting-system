@@ -3,14 +3,32 @@ import type { NextRequest } from "next/server";
 import { auth } from "./lib/auth";
 
 export async function middleware(req: NextRequest) {
-  const token = await auth();
+  const session = await auth();
+  const { pathname } = req.nextUrl;
 
-  const isAdminRoute = req.nextUrl.pathname.startsWith("/admin");
-
-  if (isAdminRoute) {
-    if (!token || token.user?.role !== "admin") {
+  // Protect admin routes - only admins can access
+  if (pathname.startsWith("/admin")) {
+    if (!session || session.user?.role !== "admin") {
       return NextResponse.redirect(
-        new URL("/api/auth/signin?callbackUrl=/admin", req.url)
+        new URL("/auth/login?callbackUrl=/admin", req.url),
+      );
+    }
+  }
+
+  // Protect voter dashboard - only voters can access
+  if (pathname.startsWith("/dashboard")) {
+    if (!session || session.user?.role !== "voter") {
+      return NextResponse.redirect(
+        new URL("/auth/login?callbackUrl=/dashboard", req.url),
+      );
+    }
+  }
+
+  // Protect voting routes - authenticated users only
+  if (pathname.startsWith("/elections") && pathname.includes("/vote")) {
+    if (!session) {
+      return NextResponse.redirect(
+        new URL("/auth/login?callbackUrl=" + pathname, req.url),
       );
     }
   }
@@ -19,5 +37,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/dashboard/:path*", "/elections/:path*/vote"],
 };

@@ -10,25 +10,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Headset, LogIn, LogOut, Settings, UserCircle2 } from "lucide-react";
-import { Session } from "next-auth";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 
-interface Props {
-  session: Session | null;
-}
-
-const NavbarProfileDropdown = ({ session }: Props) => {
+const NavbarProfileDropdown = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const { data: session, status } = useSession();
 
   const handleSettings = () => router.push("/settings");
-  const handleLogin = () =>
-    router.push(`/api/auth/signin?callbackUrl=${pathname}`);
+  const handleLogin = () => router.push("/auth/login");
   const handleLogout = async () => {
-    await signOut();
+    await signOut({ callbackUrl: "/" });
   };
+
+  const isLoading = status === "loading";
 
   return (
     <DropdownMenu>
@@ -36,6 +33,7 @@ const NavbarProfileDropdown = ({ session }: Props) => {
         <button
           aria-label="User menu"
           className="rounded-full p-1 hover:bg-gray-200 cursor-pointer"
+          disabled={isLoading}
         >
           {session?.user?.image ? (
             <Image
@@ -48,8 +46,8 @@ const NavbarProfileDropdown = ({ session }: Props) => {
           ) : (
             <>
               {session?.user?.name ? (
-                <span className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm">
-                  {session.user.name[0]}
+                <span className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-semibold">
+                  {session.user.name[0].toUpperCase()}
                 </span>
               ) : (
                 <UserCircle2 className="size-7 text-green-500" />
@@ -61,48 +59,72 @@ const NavbarProfileDropdown = ({ session }: Props) => {
 
       <DropdownMenuContent className="w-56" align="end">
         {session && (
-          <DropdownMenuGroup className="px-3 py-2 space-y-0.5">
-            <h4 className="text-sm font-semibold text-gray-800 line-clamp-1">
-              {session?.user?.name}
-            </h4>
-            <h5 className="text-xs text-gray-500 truncate max-w-[200px] line-clamp-1">
-              {session?.user?.email}
-            </h5>
-          </DropdownMenuGroup>
+          <>
+            <DropdownMenuGroup className="px-3 py-2 space-y-0.5">
+              <h4 className="text-sm font-semibold text-gray-800 line-clamp-1">
+                {session.user?.name || "User"}
+              </h4>
+              <h5 className="text-xs text-gray-500 truncate max-w-[200px] line-clamp-1">
+                {session.user?.email || ""}
+              </h5>
+              {session.user?.role && (
+                <p className="text-xs text-green-600 font-medium capitalize">
+                  {session.user.role}
+                </p>
+              )}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </>
         )}
+
         <DropdownMenuLabel className="px-3 py-2">My Account</DropdownMenuLabel>
         <DropdownMenuGroup>
-          <DropdownMenuItem className="px-3 py-2 cursor-pointer">
-            <Headset className="size-5" />
-            Support
-          </DropdownMenuItem>
           {session ? (
             <>
               <DropdownMenuItem
                 className="px-3 py-2 cursor-pointer"
-                onClick={handleSettings}
+                onClick={() =>
+                  router.push(
+                    session.user?.role === "admin" ? "/admin" : "/dashboard",
+                  )
+                }
               >
                 <Settings className="size-5" />
-                Settings
+                Dashboard
+              </DropdownMenuItem>
+
+              <DropdownMenuItem className="px-3 py-2 cursor-pointer">
+                <Headset className="size-5" />
+                Support
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />
+
               <DropdownMenuItem
                 className="px-3 py-2 cursor-pointer"
                 onClick={handleLogout}
               >
                 <LogOut className="size-5 text-red-600" />
-                <span className="text-red-600">Logout</span>
+                <span className="text-red-600 font-medium">Logout</span>
               </DropdownMenuItem>
             </>
           ) : (
-            <DropdownMenuItem
-              className="px-3 py-2 cursor-pointer"
-              onClick={handleLogin}
-            >
-              <LogIn className="size-5 text-green-600" />
-              <span className="text-green-600">Login</span>
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuItem className="px-3 py-2 cursor-pointer">
+                <Headset className="size-5" />
+                Support
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                className="px-3 py-2 cursor-pointer"
+                onClick={handleLogin}
+              >
+                <LogIn className="size-5 text-green-600" />
+                <span className="text-green-600 font-medium">Login</span>
+              </DropdownMenuItem>
+            </>
           )}
         </DropdownMenuGroup>
       </DropdownMenuContent>

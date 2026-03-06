@@ -5,6 +5,7 @@ import { z } from "zod";
 const candidateSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
+  imageUrl: z.string().url().optional().or(z.literal("")),
   electionId: z.string().min(1),
 });
 
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
     if (!parsed.success)
       return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
-    const { name, description, electionId } = parsed.data;
+    const { name, description, imageUrl, electionId } = parsed.data;
 
     // Ensure election exists
     const election = await prisma.election.findUnique({
@@ -28,7 +29,12 @@ export async function POST(req: Request) {
       );
 
     const candidate = await prisma.candidate.create({
-      data: { name, description, electionId },
+      data: {
+        name,
+        description: description || "",
+        imageUrl: imageUrl || null,
+        electionId,
+      },
     });
 
     return NextResponse.json({ candidate }, { status: 201 });

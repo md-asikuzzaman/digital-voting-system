@@ -1,4 +1,3 @@
-import { auth } from "@/lib/auth";
 import NavbarCartButtonWrapper from "./components/NavbarCartButtonWrapper";
 import NavbarLinks from "./components/NavbarLinks";
 import NavbarLogo from "./components/NavbarLogo";
@@ -7,8 +6,6 @@ import NavbarProfileDropdown from "./components/NavbarProfileDropdown";
 import NavbarSearch from "./components/NavbarSearch";
 
 const Header = async () => {
-  const session = await auth();
-
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-md">
       <nav className="flex items-center px-4 py-3 md:px-6">
@@ -26,7 +23,7 @@ const Header = async () => {
             <NavbarSearch />
           </div>
           <NavbarCartButtonWrapper />
-          <NavbarProfileDropdown session={session} />
+          <NavbarProfileDropdown />
           <div className="flex items-center md:hidden">
             <NavbarMobileMenu />
           </div>

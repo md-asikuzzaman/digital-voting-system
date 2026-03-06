@@ -7,6 +7,6 @@ import { NextResponse } from "next/server";
 export async function GET() {
   return NextResponse.json(
     { success: false, error: "Products are removed" },
-    { status: 404 }
+    { status: 404 },
   );
 }

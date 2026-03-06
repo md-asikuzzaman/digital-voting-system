@@ -1,24 +1,29 @@
-type ProductType = {
+// Type definitions for the voting system
+type ElectionType = {
   id: string;
   title: string;
-  price: number;
-  image: string;
-  brand: string;
-  medicineType: string;
-  medicineQuantity: string;
-  description: string;
-  rating: number;
+  description?: string;
+  startDate: Date;
+  endDate: Date;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
-type CartProductType = {
+type CandidateType = {
   id: string;
-  title: string;
-  price: number;
-  image: string;
-  brand: string;
-  medicineType: string;
-  medicineQuantity: string;
-  rating: number | null;
-  quantity: number;
-  description: string;
+  name: string;
+  description?: string;
+  electionId: string;
+  votesCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type VoteType = {
+  id: string;
+  voterId: string;
+  candidateId: string;
+  electionId: string;
+  createdAt: Date;
 };

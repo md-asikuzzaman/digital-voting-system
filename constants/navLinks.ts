@@ -4,11 +4,11 @@ export const navLinks = [
     href: "/",
   },
   {
-    title: "Shop",
-    href: "/shop",
+    title: "Elections",
+    href: "/elections",
   },
   {
-    title: "Sexual Wellness",
-    href: "/sexual-wellness",
+    title: "Dashboard",
+    href: "/dashboard",
   },
 ];

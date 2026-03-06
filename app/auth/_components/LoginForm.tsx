@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { loginSchema } from "@/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from "lucide-react";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -51,24 +51,34 @@ const LoginForm = () => {
         email,
         password,
         redirect: false,
-        callbackUrl,
       });
 
       if (result?.error) {
         toast.error("Invalid credentials");
-      } else if (result?.ok && result.url) {
+        setIsPending(false);
+      } else if (result?.ok) {
         toast.success("Login successful!");
         form.reset();
-        // router.push(result.url);
-        window.location.href = result.url;
+
+        // Fetch the updated session to get user role
+        const response = await fetch("/api/auth/session");
+        const session = await response.json();
+
+        // Redirect based on role
+        if (session?.user?.role === "admin") {
+          window.location.href = "/admin";
+        } else {
+          // Voter or default: redirect to home
+          window.location.href = "/";
+        }
       } else {
         toast.error("Unknown error occurred");
+        setIsPending(false);
       }
     } catch (error: unknown) {
       if (error instanceof Error) {
         toast.error(error.message);
       }
-    } finally {
       setIsPending(false);
     }
   }

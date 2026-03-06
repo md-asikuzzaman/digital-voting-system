@@ -55,6 +55,7 @@ model Candidate {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   name        String
   description String?
+  imageUrl    String?
   election    Election @relation(fields: [electionId], references: [id], name: "ElectionCandidates")
   electionId  String   @db.ObjectId
   votes       Vote[]   @relation("CandidateVotes")
