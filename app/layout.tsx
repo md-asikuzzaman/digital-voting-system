@@ -11,11 +11,11 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    default: "Heal point",
-    template: "%s - Heal point",
+    default: "Digital Voting System",
+    template: "%s - Digital Voting System",
   },
-  description: "Heal point",
-  keywords: "Heal point, Online Pharma, Heal point pharmacy",
+  description: "Digital Voting System",
+  keywords: "Digital Voting System, Online Voting, Secure Voting, Transparent Voting, Accessible Voting",
   robots: "index, follow",
 
   // Open-Graph for twitter
