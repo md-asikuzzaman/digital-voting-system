@@ -15,6 +15,7 @@ import { hasUserVoted } from "@/app/actions/vote";
 import { VoteButton } from "./_components/VoteButton";
 import { User, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
+import { CountdownTimer } from "@/components/shared/CountdownTimer";
 
 export default async function ElectionPage({
   params,
@@ -77,6 +78,27 @@ export default async function ElectionPage({
             <p className="text-muted-foreground mb-4">
               {election.description || "No description provided"}
             </p>
+
+            {/* Countdown Timer */}
+            {election.status === "upcoming" && (
+              <div className="mb-4">
+                <CountdownTimer
+                  targetDate={election.startDate}
+                  type="start"
+                  status={election.status}
+                />
+              </div>
+            )}
+            {election.status === "active" && (
+              <div className="mb-4">
+                <CountdownTimer
+                  targetDate={election.endDate}
+                  type="end"
+                  status={election.status}
+                />
+              </div>
+            )}
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
                 <p className="text-muted-foreground">Start Date</p>

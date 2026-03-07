@@ -17,8 +17,14 @@ interface TimeLeft {
   total: number;
 }
 
-export function CountdownTimer({ targetDate, type, status }: CountdownTimerProps) {
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft(targetDate));
+export function CountdownTimer({
+  targetDate,
+  type,
+  status,
+}: CountdownTimerProps) {
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>(
+    calculateTimeLeft(targetDate),
+  );
 
   useEffect(() => {
     const timer = setInterval(() => {
