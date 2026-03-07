@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import cloudinary from "@/lib/cloudinary";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -158,6 +159,29 @@ export async function deleteCandidate(candidateId: string) {
         success: false,
         error: "Cannot delete candidate with existing votes",
       };
+    }
+
+    // Delete image from Cloudinary if it exists
+    if (candidate.imageUrl && candidate.imageUrl.includes("cloudinary.com")) {
+      try {
+        // Extract public_id from Cloudinary URL
+        const urlParts = candidate.imageUrl.split("/");
+        const uploadIndex = urlParts.indexOf("upload");
+        if (uploadIndex !== -1 && uploadIndex < urlParts.length - 1) {
+          // Get everything after /upload/ and remove file extension
+          const publicIdParts = urlParts.slice(uploadIndex + 2);
+          const publicIdWithExt = publicIdParts.join("/");
+          const publicId = publicIdWithExt.substring(
+            0,
+            publicIdWithExt.lastIndexOf("."),
+          );
+
+          await cloudinary.uploader.destroy(publicId);
+        }
+      } catch (error) {
+        // Log error but don't fail the deletion
+        console.error("Error deleting image from Cloudinary:", error);
+      }
     }
 
     await prisma.candidate.delete({

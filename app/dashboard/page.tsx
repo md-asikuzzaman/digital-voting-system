@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { hasUserVoted } from "@/app/actions/vote";
 import { LogOut } from "lucide-react";
+import { CountdownTimer } from "@/components/shared/CountdownTimer";
 
 export default async function VoterDashboard() {
   const session = await auth();
@@ -118,6 +119,22 @@ export default async function VoterDashboard() {
 
                 <CardContent className="flex-1 flex flex-col justify-between">
                   <div className="space-y-3 mb-4">
+                    {/* Countdown Timer */}
+                    {isUpcoming && (
+                      <CountdownTimer
+                        targetDate={election.startDate}
+                        type="start"
+                        status={election.status}
+                      />
+                    )}
+                    {isActive && (
+                      <CountdownTimer
+                        targetDate={election.endDate}
+                        type="end"
+                        status={election.status}
+                      />
+                    )}
+
                     <div className="text-sm">
                       <p className="text-muted-foreground">Start Date</p>
                       <p className="font-medium">
