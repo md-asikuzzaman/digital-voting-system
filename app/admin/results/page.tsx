@@ -69,12 +69,16 @@ export default async function AdminResultsPage() {
         <div className="space-y-8">
           {elections.map((election) => {
             const totalVotes = election._count.votes;
-            const winner =
-              totalVotes > 0
-                ? election.candidates.reduce((prev, current) =>
-                    prev._count.votes > current._count.votes ? prev : current,
-                  )
-                : null;
+
+            // Find the highest vote count
+            const highestVoteCount = election.candidates[0]?._count.votes || 0;
+
+            // Check if multiple candidates have the highest vote count (tie)
+            const winners = election.candidates.filter(
+              (c) =>
+                c._count.votes === highestVoteCount && highestVoteCount > 0,
+            );
+            const isTied = winners.length > 1;
 
             return (
               <Card key={election.id}>
@@ -141,7 +145,12 @@ export default async function AdminResultsPage() {
                         const voteCount = candidate._count.votes;
                         const percentage =
                           totalVotes > 0 ? (voteCount / totalVotes) * 100 : 0;
-                        const isWinner = winner?.id === candidate.id;
+
+                        // Check if this candidate has the highest vote count
+                        const isWinner =
+                          voteCount === highestVoteCount &&
+                          highestVoteCount > 0 &&
+                          totalVotes > 0;
 
                         return (
                           <div
@@ -179,7 +188,7 @@ export default async function AdminResultsPage() {
                                   </h3>
                                   {isWinner && (
                                     <Badge className="bg-yellow-500 text-white">
-                                      🏆 Winner
+                                      {isTied ? "🤝 Tied" : "🏆 Winner"}
                                     </Badge>
                                   )}
                                 </div>

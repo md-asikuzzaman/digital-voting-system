@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { CreateElectionForm } from "./_components/CreateElectionForm";
 import { ElectionActions } from "./_components/ElectionActions";
-
+import { CountdownTimer } from "@/components/shared/CountdownTimer";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -94,6 +94,24 @@ export default async function AdminPage() {
                       <CardDescription className="mb-3">
                         {election.description || "No description"}
                       </CardDescription>
+
+                      {/* Countdown Timer */}
+                      {election.status !== "finished" && (
+                        <div className="mb-3">
+                          <CountdownTimer
+                            targetDate={
+                              election.status === "upcoming"
+                                ? election.startDate
+                                : election.endDate
+                            }
+                            type={
+                              election.status === "upcoming" ? "start" : "end"
+                            }
+                            status={election.status}
+                          />
+                        </div>
+                      )}
+
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div>
                           <p className="text-muted-foreground">Start Date</p>

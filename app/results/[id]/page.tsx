@@ -39,7 +39,16 @@ export default async function ResultsPage({
   }
 
   const totalVotes = election._count.votes;
-  const winner = election.candidates[0]; // Candidate with most votes
+
+  // Find the highest vote count
+  const highestVoteCount = election.candidates[0]?.votesCount || 0;
+
+  // Find all candidates with the highest vote count (for tie detection)
+  const winners = election.candidates.filter(
+    (c) => c.votesCount === highestVoteCount && highestVoteCount > 0,
+  );
+
+  const isTied = winners.length > 1;
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -95,41 +104,54 @@ export default async function ResultsPage({
       </div>
 
       {/* Winner Card */}
-      {election.status === "finished" && winner && totalVotes > 0 && (
-        <Card className="mb-8 border-yellow-400 bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-950 dark:to-yellow-900">
-          <CardHeader>
-            <div className="flex items-center gap-2 mb-2">
-              <Trophy className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />
-              <CardTitle className="text-2xl">Winner</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-4">
-              {winner.imageUrl ? (
-                <div className="relative w-20 h-20 rounded-full overflow-hidden">
-                  <Image
-                    src={winner.imageUrl}
-                    alt={winner.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center">
-                  <User className="h-10 w-10 text-muted-foreground" />
-                </div>
-              )}
-              <div className="flex-1">
-                <h3 className="text-2xl font-bold">{winner.name}</h3>
-                <p className="text-lg font-semibold text-yellow-700 dark:text-yellow-300">
-                  {winner.votesCount} votes (
-                  {Math.round((winner.votesCount / totalVotes) * 100)}%)
-                </p>
+      {election.status === "finished" &&
+        winners.length > 0 &&
+        totalVotes > 0 && (
+          <Card className="mb-8 border-yellow-400 bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-950 dark:to-yellow-900">
+            <CardHeader>
+              <div className="flex items-center gap-2 mb-2">
+                <Trophy className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />
+                <CardTitle className="text-2xl">
+                  {isTied ? `Tied (${winners.length} Candidates)` : "Winner"}
+                </CardTitle>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+              {isTied && (
+                <CardDescription className="text-base text-yellow-700 dark:text-yellow-300">
+                  Multiple candidates have tied with the highest vote count
+                </CardDescription>
+              )}
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {winners.map((winner) => (
+                  <div key={winner.id} className="flex items-center gap-4">
+                    {winner.imageUrl ? (
+                      <div className="relative w-20 h-20 rounded-full overflow-hidden">
+                        <Image
+                          src={winner.imageUrl}
+                          alt={winner.name}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center">
+                        <User className="h-10 w-10 text-muted-foreground" />
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <h3 className="text-2xl font-bold">{winner.name}</h3>
+                      <p className="text-lg font-semibold text-yellow-700 dark:text-yellow-300">
+                        {winner.votesCount} votes (
+                        {Math.round((winner.votesCount / totalVotes) * 100)}%)
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
       {/* All Results */}
       <div>
@@ -149,8 +171,13 @@ export default async function ResultsPage({
                 totalVotes > 0
                   ? Math.round((candidate.votesCount / totalVotes) * 100)
                   : 0;
+
+              // Check if this candidate is a winner (has the highest vote count)
               const isWinner =
-                index === 0 && election.status === "finished" && totalVotes > 0;
+                candidate.votesCount === highestVoteCount &&
+                election.status === "finished" &&
+                totalVotes > 0 &&
+                highestVoteCount > 0;
 
               return (
                 <Card
