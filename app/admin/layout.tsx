@@ -3,11 +3,7 @@ import { AppSidebar } from "./_components/app-sidebar";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
-export default async function Layout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function Layout(props: LayoutProps<"/admin">) {
   const session = await auth();
 
   if (!session) {
@@ -21,7 +17,7 @@ export default async function Layout({
         <div className="bg-white shadow-md rounded-lg mb-4 inline-block">
           <SidebarTrigger />
         </div>
-        {children}
+        {props.children}
       </main>
     </SidebarProvider>
   );

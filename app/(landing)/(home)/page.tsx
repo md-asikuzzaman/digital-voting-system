@@ -1,15 +1,14 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
+  CardTitle
 } from "@/components/ui/card";
-import { Vote, CheckCircle2, Shield, Users } from "lucide-react";
+import { auth } from "@/lib/auth";
+import { CheckCircle2, Shield, Users, Vote } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function Home() {
   const session = await auth();
