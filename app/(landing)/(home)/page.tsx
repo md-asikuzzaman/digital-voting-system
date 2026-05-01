@@ -6,15 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
-import {
-  CheckCircle2,
-  Shield,
-  Users,
-  Vote,
-  ArrowRight,
-  Lock,
-  Zap,
-} from "lucide-react";
+import { Shield, Users, ArrowRight, Lock, Zap } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 

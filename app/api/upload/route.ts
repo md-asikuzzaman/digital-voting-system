@@ -44,25 +44,26 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(bytes);
 
     // Upload to Cloudinary
-    const result = await new Promise<any>((resolve, reject) => {
+    type UploadResult = { secure_url: string; public_id: string };
+    const result = (await new Promise<UploadResult>((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
           {
-            folder: "voting-system/candidates", // Organize uploads in a folder
+            folder: "voting-system/candidates",
             resource_type: "image",
             transformation: [
-              { width: 500, height: 500, crop: "fill", gravity: "face" }, // Crop to square, focus on face
-              { quality: "auto:good" }, // Optimize quality
-              { fetch_format: "auto" }, // Auto format (WebP for supported browsers)
+              { width: 500, height: 500, crop: "fill", gravity: "face" },
+              { quality: "auto:good" },
+              { fetch_format: "auto" },
             ],
           },
-          (error, result) => {
+          (error, res) => {
             if (error) reject(error);
-            else resolve(result);
+            else resolve(res as UploadResult);
           },
         )
         .end(buffer);
-    });
+    })) as UploadResult;
 
     return NextResponse.json({
       success: true,

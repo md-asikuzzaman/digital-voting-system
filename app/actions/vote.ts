@@ -99,7 +99,7 @@ export async function castVote(candidateId: string, electionId: string) {
     }
 
     // Create vote and increment candidate vote count in a transaction
-    const result = await prisma.$transaction([
+    await prisma.$transaction([
       prisma.vote.create({
         data: {
           voterId,
@@ -118,6 +118,10 @@ export async function castVote(candidateId: string, electionId: string) {
     ]);
 
     // Send vote confirmation email
+    if (!session.user.email) {
+      return { success: false, error: "User email not found" };
+    }
+
     await sendVoteConfirmation(
       session.user.email,
       candidate.name,

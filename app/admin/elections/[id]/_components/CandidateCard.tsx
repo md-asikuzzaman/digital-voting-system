@@ -69,7 +69,7 @@ export function CandidateCard({
       } else {
         toast.error(result.error);
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to update candidate");
     } finally {
       setIsSaving(false);
@@ -89,7 +89,7 @@ export function CandidateCard({
       } else {
         toast.error(result.error);
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete candidate");
     }
   }

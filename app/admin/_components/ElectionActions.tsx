@@ -36,7 +36,7 @@ export function ElectionActions({
       } else {
         toast.error(result.error);
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to update election status");
     }
   }
@@ -58,7 +58,7 @@ export function ElectionActions({
       } else {
         toast.error(result.error);
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete election");
     }
   }

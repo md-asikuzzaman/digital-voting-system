@@ -12,14 +12,12 @@ import {
 import { Headset, LogIn, LogOut, Settings, UserCircle2 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 const NavbarProfileDropdown = () => {
   const router = useRouter();
-  const pathname = usePathname();
   const { data: session, status } = useSession();
 
-  const handleSettings = () => router.push("/settings");
   const handleLogin = () => router.push("/auth/login");
   const handleLogout = async () => {
     await signOut({ callbackUrl: "/" });

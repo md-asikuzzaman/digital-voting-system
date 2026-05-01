@@ -85,6 +85,13 @@ export async function POST(req: Request) {
     });
 
     // Send verification code via email
+    if (!session.user.email) {
+      return NextResponse.json(
+        { error: "User email not found" },
+        { status: 400 },
+      );
+    }
+
     const emailResult = await sendVerificationCode(
       session.user.email,
       code,
