@@ -210,6 +210,10 @@ export function VoteButton({
                     disabled={isVerifying}
                     className="text-center text-2xl tracking-widest font-mono"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    For testing, you can use 010101 or the code sent to your
+                    email.
+                  </p>
                 </div>
 
                 <Button

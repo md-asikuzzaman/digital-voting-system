@@ -36,6 +36,26 @@ export default async function VoterDashboard() {
     },
   });
 
+  const voterProfile = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      name: true,
+      email: true,
+      createdAt: true,
+      votes: {
+        orderBy: {
+          createdAt: "desc",
+        },
+        include: {
+          election: true,
+          candidate: true,
+        },
+      },
+    },
+  });
+
+  const votingHistory = voterProfile?.votes ?? [];
+
   const liveElections = elections
     .map((election) => ({
       ...election,
@@ -61,6 +81,7 @@ export default async function VoterDashboard() {
     (e) => e.effectiveStatus === "upcoming",
   ).length;
   const votesSubmitted = votedElections.size;
+  const lastVote = votingHistory[0];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50">
@@ -164,6 +185,149 @@ export default async function VoterDashboard() {
         </div>
       </div>
 
+      {/* Profile + History Section */}
+      <div className="container mx-auto px-4 mb-12">
+        <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+          <Card className="border-emerald-100 shadow-lg overflow-hidden">
+            <div className="h-1 bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600" />
+            <CardHeader>
+              <CardTitle className="text-2xl">Profile</CardTitle>
+              <CardDescription>
+                Your voter identity and account details.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-xl font-bold text-white shadow-md">
+                  {session.user?.name?.charAt(0).toUpperCase() || "V"}
+                </div>
+                <div>
+                  <p className="text-lg font-semibold text-gray-950">
+                    {voterProfile?.name || session.user?.name || "Voter"}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    {voterProfile?.email || session.user?.email}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Member since
+                  </p>
+                  <p className="mt-1 font-semibold text-gray-950">
+                    {voterProfile?.createdAt
+                      ? new Date(voterProfile.createdAt).toLocaleDateString(
+                          "en-US",
+                          {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          },
+                        )
+                      : "N/A"}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-green-100 bg-green-50/70 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Ballots cast
+                  </p>
+                  <p className="mt-1 font-semibold text-gray-950">
+                    {votingHistory.length}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Last vote
+                </p>
+                {lastVote ? (
+                  <div className="mt-2 space-y-1">
+                    <p className="font-semibold text-gray-950">
+                      {lastVote.election.title}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {lastVote.candidate.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {new Date(lastVote.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm text-gray-600">
+                    You have not cast a vote yet.
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-emerald-100 shadow-lg overflow-hidden">
+            <div className="h-1 bg-gradient-to-r from-amber-500 via-yellow-500 to-lime-500" />
+            <CardHeader>
+              <CardTitle className="text-2xl">Voting History</CardTitle>
+              <CardDescription>
+                Recent votes you have submitted across elections.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {votingHistory.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 py-14 text-center">
+                  <CheckCircle className="mx-auto mb-4 h-10 w-10 text-emerald-400" />
+                  <p className="text-lg font-semibold text-gray-900">
+                    No voting history yet
+                  </p>
+                  <p className="mt-2 text-sm text-gray-600">
+                    Your submitted ballots will appear here after you vote.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {votingHistory.slice(0, 5).map((vote) => {
+                    const liveStatus = getElectionStatus(
+                      vote.election.startDate,
+                      vote.election.endDate,
+                    );
+
+                    return (
+                      <div
+                        key={vote.id}
+                        className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+                      >
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div>
+                            <p className="font-semibold text-gray-950">
+                              {vote.election.title}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              Voted for {vote.candidate.name}
+                            </p>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {new Date(vote.createdAt).toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <StatusBadge status={liveStatus} />
+                            <Link href={`/results/${vote.election.id}`}>
+                              <Button variant="outline" size="sm">
+                                View Results
+                              </Button>
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
       {/* Elections Section */}
       <div className="container mx-auto px-4 pb-16">
         <div className="mb-8">
@@ -195,8 +359,19 @@ export default async function VoterDashboard() {
               const isUpcoming = election.effectiveStatus === "upcoming";
 
               return (
-                      <StatusBadge status={election.effectiveStatus} />
-                          : "bg-gray-400"
+                <Card
+                  key={election.id}
+                  className={`flex flex-col border-0 shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group ${
+                    isActive ? "ring-2 ring-emerald-200" : ""
+                  }`}
+                >
+                  <div
+                    className={`h-1 ${
+                      isActive
+                        ? "bg-emerald-600"
+                        : isUpcoming
+                          ? "bg-amber-500"
+                          : "bg-red-500"
                     }`}
                   ></div>
 
@@ -205,19 +380,7 @@ export default async function VoterDashboard() {
                       <CardTitle className="text-xl text-gray-900 flex-1 group-hover:text-emerald-700 transition-colors">
                         {election.title}
                       </CardTitle>
-                      <Badge
-                        className={`whitespace-nowrap ${
-                          isActive
-                            ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                            : isUpcoming
-                              ? "bg-blue-100 text-blue-800 hover:bg-blue-200"
-                              : "bg-gray-100 text-gray-800 hover:bg-gray-200"
-                        }`}
-                      >
-                        {isActive && "● Active"}
-                        {isUpcoming && "○ Upcoming"}
-                        {!isActive && !isUpcoming && "✓ Finished"}
-                      </Badge>
+                      <StatusBadge status={election.effectiveStatus} />
                     </div>
                     <CardDescription className="line-clamp-2 text-gray-600">
                       {election.description || "No description provided"}
@@ -226,7 +389,6 @@ export default async function VoterDashboard() {
 
                   <CardContent className="flex-1 flex flex-col justify-between">
                     <div className="space-y-4 mb-6">
-                      {/* Countdown Timer */}
                       {isUpcoming && (
                         <div className="rounded-lg overflow-hidden">
                           <CountdownTimer
@@ -246,7 +408,6 @@ export default async function VoterDashboard() {
                         </div>
                       )}
 
-                      {/* Election Details Grid */}
                       <div className="grid grid-cols-2 gap-3 pt-2">
                         <div className="bg-emerald-50 rounded-lg p-3 border border-emerald-100">
                           <p className="text-xs font-medium text-gray-600 uppercase tracking-wide">
@@ -266,7 +427,6 @@ export default async function VoterDashboard() {
                         </div>
                       </div>
 
-                      {/* Dates */}
                       <div className="grid grid-cols-2 gap-3 text-sm border-t border-gray-100 pt-3">
                         <div>
                           <p className="text-xs text-gray-500 font-medium">
@@ -299,7 +459,6 @@ export default async function VoterDashboard() {
                       </div>
                     </div>
 
-                    {/* Action Buttons */}
                     <div className="space-y-2 border-t border-gray-100 pt-4">
                       {hasVoted && (
                         <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50 rounded-lg border border-emerald-200">

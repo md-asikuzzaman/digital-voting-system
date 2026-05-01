@@ -12,9 +12,13 @@ import Image from "next/image";
 
 interface AddCandidateFormProps {
   electionId: string;
+  disabled?: boolean;
 }
 
-export function AddCandidateForm({ electionId }: AddCandidateFormProps) {
+export function AddCandidateForm({
+  electionId,
+  disabled = false,
+}: AddCandidateFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -124,7 +128,7 @@ export function AddCandidateForm({ electionId }: AddCandidateFormProps) {
           placeholder="e.g., John Doe"
           required
           minLength={2}
-          disabled={isLoading}
+          disabled={isLoading || disabled}
         />
       </div>
 
@@ -142,14 +146,14 @@ export function AddCandidateForm({ electionId }: AddCandidateFormProps) {
                 onChange={handleFileChange}
                 className="hidden"
                 id="file-upload"
-                disabled={isLoading || isUploading}
+                disabled={isLoading || isUploading || disabled}
               />
               <label htmlFor="file-upload">
                 <Button
                   type="button"
                   variant="outline"
                   className="w-full cursor-pointer"
-                  disabled={isLoading || isUploading}
+                  disabled={isLoading || isUploading || disabled}
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <Upload className="h-4 w-4 mr-2" />
@@ -190,11 +194,11 @@ export function AddCandidateForm({ electionId }: AddCandidateFormProps) {
           id="description"
           name="description"
           placeholder="Brief description or bio of the candidate"
-          disabled={isLoading}
+          disabled={isLoading || disabled}
         />
       </div>
 
-      <Button type="submit" disabled={isLoading || isUploading}>
+      <Button type="submit" disabled={isLoading || isUploading || disabled}>
         {isLoading ? "Adding..." : "Add Candidate"}
       </Button>
     </form>

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { loginSchema } from "@/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from "lucide-react";
-import { signIn, useSession } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -88,102 +88,117 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-6 space-y-6">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold">Login to your account</h2>
-          <p className="text-sm text-muted-foreground">
-            Enter your credentials to continue
-          </p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50 px-4 py-10">
+      <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-8">
+        <div className="w-full">
+          <div className="mx-auto w-full max-w-md rounded-3xl border border-emerald-100 bg-white/90 p-6 shadow-2xl backdrop-blur md:p-8">
+            <div className="space-y-2">
+              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-emerald-700">
+                Sign In
+              </p>
+              <h2 className="text-2xl font-bold text-gray-950">
+                Login to your account
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Enter your credentials to continue
+              </p>
+            </div>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="relative flex items-center rounded-md border px-2 focus-within:ring-1 focus-within:ring-ring">
-                      <MailIcon className="h-5 w-5 text-muted-foreground" />
-                      <Input
-                        placeholder="Email"
-                        type="text"
-                        className="border-0 focus-visible:ring-0 shadow-none"
-                        {...field}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="relative flex items-center rounded-md border focus-within:ring-1 focus-within:ring-ring px-2">
-                      <LockIcon className="h-5 w-5 text-muted-foreground" />
-                      <Input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Password"
-                        className="border-0 focus-visible:ring-0 shadow-none"
-                        {...field}
-                      />
-                      <button
-                        type="button"
-                        onClick={togglePasswordVisibility}
-                        className="ml-2"
-                      >
-                        {showPassword ? (
-                          <EyeOffIcon className="h-5 w-5 text-muted-foreground" />
-                        ) : (
-                          <EyeIcon className="h-5 w-5 text-muted-foreground" />
-                        )}
-                      </button>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="mt-6 space-y-4"
+              >
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <div className="relative flex items-center rounded-2xl border border-emerald-100 bg-white px-3 focus-within:ring-1 focus-within:ring-emerald-400">
+                          <MailIcon className="h-5 w-5 text-muted-foreground" />
+                          <Input
+                            placeholder="Email"
+                            type="text"
+                            className="border-0 shadow-none focus-visible:ring-0"
+                            {...field}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <div className="relative flex items-center rounded-2xl border border-emerald-100 bg-white px-3 focus-within:ring-1 focus-within:ring-emerald-400">
+                          <LockIcon className="h-5 w-5 text-muted-foreground" />
+                          <Input
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Password"
+                            className="border-0 shadow-none focus-visible:ring-0"
+                            {...field}
+                          />
+                          <button
+                            type="button"
+                            onClick={togglePasswordVisibility}
+                            className="ml-2"
+                          >
+                            {showPassword ? (
+                              <EyeOffIcon className="h-5 w-5 text-muted-foreground" />
+                            ) : (
+                              <EyeIcon className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </button>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <SubmitButton
-              text="Log In"
-              loadingText="Logging in..."
-              isPending={isPending}
-            />
-          </form>
-        </Form>
+                <SubmitButton
+                  text="Log In"
+                  loadingText="Logging in..."
+                  isPending={isPending}
+                />
+              </form>
+            </Form>
 
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-emerald-100" />
+              </div>
+              <div className="relative flex justify-center text-sm uppercase text-muted-foreground">
+                <span className="bg-white px-3">or</span>
+              </div>
+            </div>
+
+            <Button
+              variant="outline"
+              className="w-full justify-center gap-2 rounded-2xl border-emerald-200"
+              onClick={handleGoogleLogin}
+              type="button"
+            >
+              <FcGoogle size={18} />
+              Login with Google
+            </Button>
+
+            <p className="mt-6 text-center text-sm text-muted-foreground">
+              Don&apos;t have an account?{" "}
+              <Link
+                href="/auth/register"
+                className="text-emerald-700 hover:underline"
+              >
+                Register
+              </Link>
+            </p>
           </div>
-          <div className="relative flex justify-center text-sm uppercase text-muted-foreground">
-            <span className="bg-white px-2">or</span>
-          </div>
         </div>
-
-        <Button
-          variant="outline"
-          className="w-full flex items-center gap-2 justify-center"
-          onClick={handleGoogleLogin}
-          type="button"
-        >
-          <FcGoogle size={18} />
-          Login with Google
-        </Button>
-
-        <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link href="/auth/register" className="text-primary hover:underline">
-            Register
-          </Link>
-        </p>
       </div>
     </div>
   );

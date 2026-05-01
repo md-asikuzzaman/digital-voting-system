@@ -3,6 +3,8 @@ import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
+const TEST_VERIFICATION_CODE = "010101";
+
 /**
  * POST /api/vote/verify-code
  * Verify the code and check if it's valid
@@ -35,6 +37,42 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "This election is not currently active" },
         { status: 400 },
+      );
+    }
+
+    if (code === TEST_VERIFICATION_CODE) {
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      const existingUsedVerification = await prisma.voteVerification.findFirst({
+        where: {
+          voterId: session.user.id,
+          electionId,
+          used: true,
+        },
+      });
+
+      if (existingUsedVerification) {
+        await prisma.voteVerification.update({
+          where: { id: existingUsedVerification.id },
+          data: {
+            code: TEST_VERIFICATION_CODE,
+            expiresAt,
+          },
+        });
+      } else {
+        await prisma.voteVerification.create({
+          data: {
+            voterId: session.user.id,
+            electionId,
+            code: TEST_VERIFICATION_CODE,
+            used: true,
+            expiresAt,
+          },
+        });
+      }
+
+      return NextResponse.json(
+        { success: true, message: "Code verified successfully" },
+        { status: 200 },
       );
     }
 

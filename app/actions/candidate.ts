@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import cloudinary from "@/lib/cloudinary";
 import { revalidatePath } from "next/cache";
@@ -54,6 +55,15 @@ export async function createCandidate(formData: {
       return {
         success: false,
         error: "Election not found",
+      };
+    }
+
+    if (
+      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
+    ) {
+      return {
+        success: false,
+        error: "Candidates can only be managed before the election starts",
       };
     }
 
@@ -112,6 +122,20 @@ export async function updateCandidate(
       return { success: false, error: "Candidate not found" };
     }
 
+    const election = await prisma.election.findUnique({
+      where: { id: candidate.electionId },
+    });
+
+    if (
+      !election ||
+      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
+    ) {
+      return {
+        success: false,
+        error: "Candidates can only be edited before the election starts",
+      };
+    }
+
     // Update candidate
     const updated = await prisma.candidate.update({
       where: { id: candidateId },
@@ -151,6 +175,20 @@ export async function deleteCandidate(candidateId: string) {
 
     if (!candidate) {
       return { success: false, error: "Candidate not found" };
+    }
+
+    const election = await prisma.election.findUnique({
+      where: { id: candidate.electionId },
+    });
+
+    if (
+      !election ||
+      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
+    ) {
+      return {
+        success: false,
+        error: "Candidates can only be removed before the election starts",
+      };
     }
 
     // Prevent deletion if candidate has votes

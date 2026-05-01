@@ -8,11 +8,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { AddCandidateForm } from "./_components/AddCandidateForm";
 import { CandidateCard } from "./_components/CandidateCard";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { getElectionStatus } from "@/lib/election";
 
 export default async function ManageElectionPage({
   params,
@@ -49,6 +50,9 @@ export default async function ManageElectionPage({
     notFound();
   }
 
+  const status = getElectionStatus(election.startDate, election.endDate);
+  const canManageCandidates = status === "upcoming";
+
   return (
     <div className="container mx-auto py-8 px-4">
       {/* Election Header */}
@@ -62,17 +66,7 @@ export default async function ManageElectionPage({
           <div>
             <div className="flex items-center gap-3 mb-2">
               <h1 className="text-3xl font-bold">{election.title}</h1>
-              <Badge
-                variant={
-                  election.status === "active"
-                    ? "default"
-                    : election.status === "upcoming"
-                      ? "secondary"
-                      : "outline"
-                }
-              >
-                {election.status}
-              </Badge>
+              <StatusBadge status={status} />
             </div>
             <p className="text-muted-foreground mb-4">
               {election.description || "No description"}
@@ -100,18 +94,31 @@ export default async function ManageElectionPage({
       </div>
 
       {/* Add Candidate Form */}
-      <Card className="mb-8">
-        <CardHeader>
-          <CardTitle>Add New Candidate</CardTitle>
-          <CardDescription>
-            Add a candidate to this election. You can include their name,
-            description, and an optional photo URL.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AddCandidateForm electionId={election.id} />
-        </CardContent>
-      </Card>
+      {canManageCandidates ? (
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Candidate Management</CardTitle>
+            <CardDescription>
+              Add, edit, or remove candidates before voting starts.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AddCandidateForm electionId={election.id} />
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="mb-8 border-red-200 bg-red-50/60 dark:border-red-900 dark:bg-red-950/20">
+          <CardHeader>
+            <CardTitle className="text-red-700 dark:text-red-300">
+              Candidate management locked
+            </CardTitle>
+            <CardDescription>
+              Candidates can only be changed while the election is upcoming.
+              Once voting starts, the list is locked to preserve integrity.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
 
       {/* Candidates List */}
       <div>
@@ -133,6 +140,7 @@ export default async function ManageElectionPage({
                 key={candidate.id}
                 candidate={candidate}
                 voteCount={candidate._count.votes}
+                canManage={canManageCandidates}
               />
             ))}
           </div>
