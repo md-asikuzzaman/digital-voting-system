@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import {
   Card,
@@ -8,17 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Vote, Shield, CheckCircle2, TrendingUp } from "lucide-react";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 
 export default async function HomePage() {
   const session = await auth();
 
   const elections = await prisma.election.findMany({
-    where: {
-      OR: [{ status: "active" }, { status: "upcoming" }],
-    },
     include: {
       candidates: true,
       _count: {
@@ -30,6 +28,13 @@ export default async function HomePage() {
     },
     take: 6,
   });
+
+  const liveElections = elections
+    .map((election) => ({
+      ...election,
+      effectiveStatus: getElectionStatus(election.startDate, election.endDate),
+    }))
+    .filter((election) => election.effectiveStatus !== "finished");
 
   return (
     <div className="min-h-screen">
@@ -133,7 +138,7 @@ export default async function HomePage() {
       </section>
 
       {/* Active Elections Section */}
-      {elections.length > 0 && (
+      {liveElections.length > 0 && (
         <section className="py-16 bg-muted/50">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-8">
@@ -153,53 +158,51 @@ export default async function HomePage() {
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {elections.map((election) => (
-                <Card key={election.id}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <CardTitle className="text-xl">
-                        {election.title}
-                      </CardTitle>
-                      <Badge
-                        variant={
-                          election.status === "active" ? "default" : "secondary"
-                        }
-                      >
-                        {election.status}
-                      </Badge>
-                    </div>
-                    <CardDescription className="line-clamp-2">
-                      {election.description || "No description provided"}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 gap-4 text-sm mb-4">
-                      <div>
-                        <p className="text-muted-foreground">Candidates</p>
-                        <p className="font-bold">
-                          {election.candidates.length}
-                        </p>
+              {liveElections.map((election) => {
+                return (
+                  <Card key={election.id}>
+                    <CardHeader>
+                      <div className="flex items-start justify-between mb-2">
+                        <CardTitle className="text-xl">
+                          {election.title}
+                        </CardTitle>
+                        <StatusBadge status={election.effectiveStatus} />
                       </div>
-                      <div>
-                        <p className="text-muted-foreground">Votes Cast</p>
-                        <p className="font-bold">{election._count.votes}</p>
+                      <CardDescription className="line-clamp-2">
+                        {election.description || "No description provided"}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+                        <div>
+                          <p className="text-muted-foreground">Candidates</p>
+                          <p className="font-bold">
+                            {election.candidates.length}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Votes Cast</p>
+                          <p className="font-bold">{election._count.votes}</p>
+                        </div>
                       </div>
-                    </div>
-                    <Link href={`/elections/${election.id}`}>
-                      <Button
-                        variant={
-                          election.status === "active" ? "default" : "outline"
-                        }
-                        className="w-full"
-                      >
-                        {election.status === "active"
-                          ? "Vote Now"
-                          : "View Details"}
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              ))}
+                      <Link href={`/elections/${election.id}`}>
+                        <Button
+                          variant={
+                            election.effectiveStatus === "active"
+                              ? "default"
+                              : "outline"
+                          }
+                          className="w-full"
+                        >
+                          {election.effectiveStatus === "active"
+                            ? "Vote Now"
+                            : "View Details"}
+                        </Button>
+                      </Link>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
         </section>

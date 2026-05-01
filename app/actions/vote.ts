@@ -1,11 +1,13 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { sendVoteConfirmation } from "@/lib/email";
 
 /**
- * Server action to cast a vote
+ * Server action to cast a vote (requires email verification)
  * @param candidateId - ID of the candidate to vote for
  * @param electionId - ID of the election
  * @returns Success/error response
@@ -35,7 +37,12 @@ export async function castVote(candidateId: string, electionId: string) {
       return { success: false, error: "Election not found" };
     }
 
-    if (election.status !== "active") {
+    const electionStatus = getElectionStatus(
+      election.startDate,
+      election.endDate,
+    );
+
+    if (electionStatus !== "active") {
       return {
         success: false,
         error: "This election is not currently active for voting",
@@ -59,9 +66,32 @@ export async function castVote(candidateId: string, electionId: string) {
       };
     }
 
+    // Check if a valid verification code was used
+    const verification = await prisma.voteVerification.findFirst({
+      where: {
+        voterId,
+        electionId,
+        used: true,
+        expiresAt: {
+          gt: new Date(),
+        },
+      },
+    });
+
+    if (!verification) {
+      return {
+        success: false,
+        error: "verification_required",
+        requiresVerification: true,
+      };
+    }
+
     // Check if candidate belongs to this election
     const candidate = await prisma.candidate.findUnique({
       where: { id: candidateId },
+      include: {
+        election: true,
+      },
     });
 
     if (!candidate || candidate.electionId !== electionId) {
@@ -69,7 +99,7 @@ export async function castVote(candidateId: string, electionId: string) {
     }
 
     // Create vote and increment candidate vote count in a transaction
-    await prisma.$transaction([
+    const result = await prisma.$transaction([
       prisma.vote.create({
         data: {
           voterId,
@@ -86,6 +116,13 @@ export async function castVote(candidateId: string, electionId: string) {
         },
       }),
     ]);
+
+    // Send vote confirmation email
+    await sendVoteConfirmation(
+      session.user.email,
+      candidate.name,
+      election.title,
+    );
 
     // Revalidate the election page to show updated results
     revalidatePath(`/elections/${electionId}`);

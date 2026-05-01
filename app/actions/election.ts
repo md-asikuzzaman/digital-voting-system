@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { parseElectionDateTime } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -48,9 +49,19 @@ export async function createElection(formData: {
 
     const { title, description, startDate, endDate } = validation.data;
 
-    // Validate dates
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+    let start: Date;
+    let end: Date;
+
+    try {
+      start = parseElectionDateTime(startDate, "Start date");
+      end = parseElectionDateTime(endDate, "End date");
+    } catch (error) {
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Invalid election dates",
+      };
+    }
 
     if (end <= start) {
       return {

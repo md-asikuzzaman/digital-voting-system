@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseElectionDateTime } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
       };
       if (payload.role !== "admin")
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    } catch (e) {
+    } catch {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
@@ -55,12 +56,35 @@ export async function POST(req: Request) {
 
     const { title, description, startDate, endDate } = parsed.data;
 
+    let startParsed: Date;
+    let endParsed: Date;
+
+    try {
+      startParsed = parseElectionDateTime(startDate, "Start date");
+      endParsed = parseElectionDateTime(endDate, "End date");
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error:
+            error instanceof Error ? error.message : "Invalid election dates",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (endParsed <= startParsed) {
+      return NextResponse.json(
+        { error: "End date must be after start date" },
+        { status: 400 },
+      );
+    }
+
     const election = await prisma.election.create({
       data: {
         title,
         description,
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
+        startDate: startParsed,
+        endDate: endParsed,
         status: "upcoming",
       },
       include: { candidates: true },

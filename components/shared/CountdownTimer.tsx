@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Clock } from "lucide-react";
 
 interface CountdownTimerProps {
-  targetDate: Date;
+  targetDate: Date | string;
   type: "start" | "end";
   status: "upcoming" | "active" | "finished";
 }
@@ -58,8 +58,8 @@ export function CountdownTimer({
         isCritical
           ? "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800"
           : isUrgent
-            ? "bg-orange-50 border-orange-200 dark:bg-orange-950/20 dark:border-orange-800"
-            : "bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800"
+            ? "bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800"
+            : "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800"
       }`}
     >
       <div className="flex items-center gap-2 mb-2">
@@ -68,8 +68,8 @@ export function CountdownTimer({
             isCritical
               ? "text-red-600 dark:text-red-400"
               : isUrgent
-                ? "text-orange-600 dark:text-orange-400"
-                : "text-blue-600 dark:text-blue-400"
+                ? "text-amber-600 dark:text-amber-400"
+                : "text-emerald-600 dark:text-emerald-400"
           }`}
         />
         <p
@@ -77,8 +77,8 @@ export function CountdownTimer({
             isCritical
               ? "text-red-700 dark:text-red-300"
               : isUrgent
-                ? "text-orange-700 dark:text-orange-300"
-                : "text-blue-700 dark:text-blue-300"
+                ? "text-amber-700 dark:text-amber-300"
+                : "text-emerald-700 dark:text-emerald-300"
           }`}
         >
           {type === "start" ? "Starts in" : "Ends in"}
@@ -93,8 +93,8 @@ export function CountdownTimer({
                 isCritical
                   ? "text-red-700 dark:text-red-300"
                   : isUrgent
-                    ? "text-orange-700 dark:text-orange-300"
-                    : "text-blue-700 dark:text-blue-300"
+                    ? "text-amber-700 dark:text-amber-300"
+                    : "text-emerald-700 dark:text-emerald-300"
               }`}
             >
               {timeLeft.days}
@@ -104,14 +104,15 @@ export function CountdownTimer({
             </div>
           </div>
         )}
+
         <div className="text-center">
           <div
             className={`text-lg font-bold ${
               isCritical
                 ? "text-red-700 dark:text-red-300"
                 : isUrgent
-                  ? "text-orange-700 dark:text-orange-300"
-                  : "text-blue-700 dark:text-blue-300"
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-emerald-700 dark:text-emerald-300"
             }`}
           >
             {timeLeft.hours}
@@ -120,28 +121,30 @@ export function CountdownTimer({
             {timeLeft.hours === 1 ? "hr" : "hrs"}
           </div>
         </div>
+
         <div className="text-center">
           <div
             className={`text-lg font-bold ${
               isCritical
                 ? "text-red-700 dark:text-red-300"
                 : isUrgent
-                  ? "text-orange-700 dark:text-orange-300"
-                  : "text-blue-700 dark:text-blue-300"
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-emerald-700 dark:text-emerald-300"
             }`}
           >
             {timeLeft.minutes}
           </div>
           <div className="text-xs text-muted-foreground">min</div>
         </div>
+
         <div className="text-center">
           <div
             className={`text-lg font-bold ${
               isCritical
                 ? "text-red-700 dark:text-red-300"
                 : isUrgent
-                  ? "text-orange-700 dark:text-orange-300"
-                  : "text-blue-700 dark:text-blue-300"
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-emerald-700 dark:text-emerald-300"
             }`}
           >
             {timeLeft.seconds}
@@ -153,8 +156,15 @@ export function CountdownTimer({
   );
 }
 
-function calculateTimeLeft(targetDate: Date): TimeLeft {
-  const difference = new Date(targetDate).getTime() - new Date().getTime();
+function calculateTimeLeft(targetDate: Date | string): TimeLeft {
+  // Handle both Date objects and ISO string dates
+  const target =
+    typeof targetDate === "string"
+      ? new Date(targetDate).getTime()
+      : new Date(targetDate).getTime();
+
+  const now = new Date().getTime();
+  const difference = target - now;
 
   if (difference <= 0) {
     return {

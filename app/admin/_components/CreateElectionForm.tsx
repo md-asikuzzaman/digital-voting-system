@@ -12,6 +12,10 @@ export function CreateElectionForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
+  function toUTCISOString(value: string) {
+    return new Date(value).toISOString();
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setIsLoading(true);
@@ -22,8 +26,8 @@ export function CreateElectionForm() {
       const result = await createElection({
         title: formData.get("title") as string,
         description: formData.get("description") as string,
-        startDate: formData.get("startDate") as string,
-        endDate: formData.get("endDate") as string,
+        startDate: toUTCISOString(formData.get("startDate") as string),
+        endDate: toUTCISOString(formData.get("endDate") as string),
       });
 
       if (result.success) {

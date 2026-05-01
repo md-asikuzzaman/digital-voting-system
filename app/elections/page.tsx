@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import {
@@ -8,11 +9,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { hasUserVoted } from "@/app/actions/vote";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 
 export default async function ElectionsPage() {
   const session = await auth();
@@ -21,7 +22,6 @@ export default async function ElectionsPage() {
     redirect("/auth/login?callbackUrl=/elections");
   }
 
-  // Fetch all elections
   const elections = await prisma.election.findMany({
     include: {
       candidates: true,
@@ -34,7 +34,6 @@ export default async function ElectionsPage() {
     },
   });
 
-  // Check which elections the user has voted in (only for voters)
   let votedElectionIds: Set<string> = new Set();
 
   if (session.user?.role === "voter") {
@@ -49,7 +48,6 @@ export default async function ElectionsPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">All Elections</h1>
         <p className="text-muted-foreground">
@@ -57,7 +55,6 @@ export default async function ElectionsPage() {
         </p>
       </div>
 
-      {/* Elections Grid */}
       {elections.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
@@ -74,27 +71,21 @@ export default async function ElectionsPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {elections.map((election) => {
+            const status = getElectionStatus(
+              election.startDate,
+              election.endDate,
+            );
             const hasVoted = votedElectionIds.has(election.id);
-            const isActive = election.status === "active";
-            const isUpcoming = election.status === "upcoming";
-            const isFinished = election.status === "finished";
+            const isActive = status === "active";
+            const isUpcoming = status === "upcoming";
+            const isFinished = status === "finished";
 
             return (
               <Card key={election.id} className="flex flex-col">
                 <CardHeader>
                   <div className="flex items-start justify-between mb-2">
                     <CardTitle className="text-xl">{election.title}</CardTitle>
-                    <Badge
-                      variant={
-                        isActive
-                          ? "default"
-                          : isUpcoming
-                            ? "secondary"
-                            : "outline"
-                      }
-                    >
-                      {election.status}
-                    </Badge>
+                    <StatusBadge status={status} />
                   </div>
                   <CardDescription className="line-clamp-2">
                     {election.description || "No description provided"}
@@ -103,19 +94,18 @@ export default async function ElectionsPage() {
 
                 <CardContent className="flex-1 flex flex-col justify-between">
                   <div className="space-y-3 mb-4">
-                    {/* Countdown Timer */}
                     {isUpcoming && (
                       <CountdownTimer
                         targetDate={election.startDate}
                         type="start"
-                        status={election.status}
+                        status={status}
                       />
                     )}
                     {isActive && (
                       <CountdownTimer
                         targetDate={election.endDate}
                         type="end"
-                        status={election.status}
+                        status={status}
                       />
                     )}
 
@@ -159,12 +149,9 @@ export default async function ElectionsPage() {
 
                   <div className="space-y-2">
                     {session.user?.role === "voter" && hasVoted && (
-                      <Badge
-                        variant="outline"
-                        className="w-full justify-center py-2"
-                      >
+                      <div className="w-full rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-sm font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
                         ✓ You have voted
-                      </Badge>
+                      </div>
                     )}
 
                     <div className="flex gap-2">
@@ -186,7 +173,9 @@ export default async function ElectionsPage() {
                             ? "View Details"
                             : isActive && session.user?.role === "voter"
                               ? "Vote Now"
-                              : "View Election"}
+                              : isFinished
+                                ? "View Results"
+                                : "View Election"}
                         </Button>
                       </Link>
 

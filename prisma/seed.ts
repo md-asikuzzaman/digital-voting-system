@@ -7,8 +7,8 @@ async function main() {
   console.log("🌱 Starting database seed...");
 
   // Create admin user
-  const adminEmail = "admin@voting.com";
-  const adminPassword = "admin123"; // Change this in production!
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@voting.com";
+  const adminPassword = process.env.ADMIN_PASSWORD || "admin123"; // Change this in production!
 
   const existingAdmin = await prisma.user.findUnique({
     where: { email: adminEmail },

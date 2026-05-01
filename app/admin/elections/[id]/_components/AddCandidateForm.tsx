@@ -130,7 +130,7 @@ export function AddCandidateForm({ electionId }: AddCandidateFormProps) {
 
       {/* Image Upload Section */}
       <div className="space-y-2">
-        <Label>Candidate Photo (optional)</Label>
+        <Label>Candidate Photo*</Label>
         <div className="flex flex-col gap-3">
           {/* Upload Button */}
           {!imagePreview && (

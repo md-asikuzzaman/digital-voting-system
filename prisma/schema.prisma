@@ -24,29 +24,31 @@ enum ElectionStatus {
 }
 
 model User {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  name      String
-  email     String   @unique
-  password  String // hashed password
-  role      Role     @default(voter)
-  votes     Vote[]   @relation("VoterVotes")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                  String               @id @default(auto()) @map("_id") @db.ObjectId
+  name                String
+  email               String               @unique
+  password            String               // hashed password
+  role                Role                 @default(voter)
+  votes               Vote[]               @relation("VoterVotes")
+  voteVerifications   VoteVerification[]   @relation("VoterVerifications")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 
   @@map("users")
 }
 
 model Election {
-  id          String         @id @default(auto()) @map("_id") @db.ObjectId
-  title       String
-  description String?
-  startDate   DateTime
-  endDate     DateTime
-  status      ElectionStatus @default(upcoming)
-  candidates  Candidate[]    @relation("ElectionCandidates")
-  votes       Vote[]         @relation("ElectionVotes")
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id              String              @id @default(auto()) @map("_id") @db.ObjectId
+  title           String
+  description     String?
+  startDate       DateTime
+  endDate         DateTime
+  status          ElectionStatus      @default(upcoming)
+  candidates      Candidate[]         @relation("ElectionCandidates")
+  votes           Vote[]              @relation("ElectionVotes")
+  verifications   VoteVerification[]  @relation("ElectionVerifications")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
 
   @@map("elections")
 }
@@ -79,4 +81,21 @@ model Vote {
   // Ensure a voter can only vote once per election
   @@unique([voterId, electionId], map: "unique_voter_election")
   @@map("votes")
+}
+
+model VoteVerification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  voter     User     @relation(fields: [voterId], references: [id], name: "VoterVerifications", onDelete: Cascade)
+  voterId   String   @db.ObjectId
+  election  Election @relation(fields: [electionId], references: [id], name: "ElectionVerifications", onDelete: Cascade)
+  electionId String  @db.ObjectId
+  code      String
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Ensure one active verification per voter per election
+  @@unique([voterId, electionId, used], map: "unique_active_verification")
+  @@map("vote_verifications")
 }

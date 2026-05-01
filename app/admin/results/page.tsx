@@ -8,11 +8,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
 import Image from "next/image";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { getElectionStatus } from "@/lib/election";
 
 export default async function AdminResultsPage() {
   const session = await auth();
@@ -68,6 +69,10 @@ export default async function AdminResultsPage() {
       ) : (
         <div className="space-y-8">
           {elections.map((election) => {
+            const status = getElectionStatus(
+              election.startDate,
+              election.endDate,
+            );
             const totalVotes = election._count.votes;
 
             // Find the highest vote count
@@ -92,17 +97,7 @@ export default async function AdminResultsPage() {
                         {election.description || "No description provided"}
                       </CardDescription>
                     </div>
-                    <Badge
-                      variant={
-                        election.status === "active"
-                          ? "default"
-                          : election.status === "finished"
-                            ? "outline"
-                            : "secondary"
-                      }
-                    >
-                      {election.status}
-                    </Badge>
+                    <StatusBadge status={status} />
                   </div>
                   <div className="flex gap-6 text-sm mt-4">
                     <div>

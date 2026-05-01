@@ -9,13 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { hasUserVoted } from "@/app/actions/vote";
+import { getElectionStatus } from "@/lib/election";
 import { VoteButton } from "./_components/VoteButton";
 import { User, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 
 export default async function ElectionPage({
   params,
@@ -45,8 +46,9 @@ export default async function ElectionPage({
     notFound();
   }
 
+  const status = getElectionStatus(election.startDate, election.endDate);
   const userHasVoted = await hasUserVoted(election.id);
-  const isActive = election.status === "active";
+  const isActive = status === "active";
   const canVote = isActive && !userHasVoted && session.user?.role === "voter";
 
   return (
@@ -63,38 +65,28 @@ export default async function ElectionPage({
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
               <h1 className="text-3xl font-bold">{election.title}</h1>
-              <Badge
-                variant={
-                  election.status === "active"
-                    ? "default"
-                    : election.status === "upcoming"
-                      ? "secondary"
-                      : "outline"
-                }
-              >
-                {election.status}
-              </Badge>
+              <StatusBadge status={status} />
             </div>
             <p className="text-muted-foreground mb-4">
               {election.description || "No description provided"}
             </p>
 
             {/* Countdown Timer */}
-            {election.status === "upcoming" && (
+            {status === "upcoming" && (
               <div className="mb-4">
                 <CountdownTimer
                   targetDate={election.startDate}
                   type="start"
-                  status={election.status}
+                  status={status}
                 />
               </div>
             )}
-            {election.status === "active" && (
+            {status === "active" && (
               <div className="mb-4">
                 <CountdownTimer
                   targetDate={election.endDate}
                   type="end"
-                  status={election.status}
+                  status={status}
                 />
               </div>
             )}
@@ -192,10 +184,10 @@ export default async function ElectionPage({
                       {candidate.description}
                     </CardDescription>
                   )}
-                  {election.status === "finished" && (
-                    <Badge variant="secondary" className="mb-3">
+                  {status === "finished" && (
+                    <div className="mb-3 inline-flex rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
                       {candidate.votesCount} votes
-                    </Badge>
+                    </div>
                   )}
                   {canVote ? (
                     <VoteButton
@@ -220,7 +212,7 @@ export default async function ElectionPage({
       </div>
 
       {/* View Results Link */}
-      {election.status === "finished" && (
+      {status === "finished" && (
         <div className="mt-8 text-center">
           <Link href={`/results/${election.id}`}>
             <Button size="lg">View Full Results</Button>

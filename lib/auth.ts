@@ -25,6 +25,46 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const { email, password } = parsed.data;
+        const configuredAdminEmail =
+          process.env.ADMIN_EMAIL?.trim().toLowerCase();
+        const configuredAdminPassword = process.env.ADMIN_PASSWORD;
+
+        if (
+          configuredAdminEmail &&
+          configuredAdminPassword &&
+          email.trim().toLowerCase() === configuredAdminEmail
+        ) {
+          if (password !== configuredAdminPassword) {
+            return null;
+          }
+
+          const adminPasswordHash = await bcrypt.hash(
+            configuredAdminPassword,
+            10,
+          );
+
+          const adminUser = await prisma.user.upsert({
+            where: { email: configuredAdminEmail },
+            update: {
+              name: "Admin User",
+              password: adminPasswordHash,
+              role: "admin",
+            },
+            create: {
+              name: "Admin User",
+              email: configuredAdminEmail,
+              password: adminPasswordHash,
+              role: "admin",
+            },
+          });
+
+          return {
+            id: adminUser.id,
+            name: adminUser.name,
+            email: adminUser.email,
+            role: adminUser.role,
+          };
+        }
 
         const user = await prisma.user.findUnique({
           where: { email },
