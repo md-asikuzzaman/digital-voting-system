@@ -8,7 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { getElectionStatus } from "@/lib/election";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { CreateElectionForm } from "../_components/CreateElectionForm";
@@ -34,6 +35,12 @@ export default async function AdminElectionsPage() {
       createdAt: "desc",
     },
   });
+
+  // derive live status for each election (do not rely on stored `status` field)
+  const electionsWithLiveStatus = elections.map((election) => ({
+    ...election,
+    effectiveStatus: getElectionStatus(election.startDate, election.endDate),
+  }));
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -61,7 +68,7 @@ export default async function AdminElectionsPage() {
       <div className="space-y-6">
         <h2 className="text-2xl font-semibold">All Elections</h2>
 
-        {elections.length === 0 ? (
+        {electionsWithLiveStatus.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
               <p className="text-muted-foreground text-lg">
@@ -71,101 +78,96 @@ export default async function AdminElectionsPage() {
           </Card>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {elections.map((election) => (
-              <Card key={election.id} className="flex flex-col">
-                <CardHeader>
-                  <div className="flex items-start justify-between mb-2">
-                    <CardTitle className="text-xl">{election.title}</CardTitle>
-                    <Badge
-                      variant={
-                        election.status === "active"
-                          ? "default"
-                          : election.status === "upcoming"
-                            ? "secondary"
-                            : "outline"
-                      }
-                    >
-                      {election.status}
-                    </Badge>
-                  </div>
-                  <CardDescription className="line-clamp-2">
-                    {election.description || "No description provided"}
-                  </CardDescription>
-                </CardHeader>
+            {electionsWithLiveStatus.map((election) => {
+              const status = election.effectiveStatus;
+              return (
+                <Card key={election.id} className="flex flex-col">
+                  <CardHeader>
+                    <div className="flex items-start justify-between mb-2">
+                      <CardTitle className="text-xl">
+                        {election.title}
+                      </CardTitle>
+                      <StatusBadge status={status} />
+                    </div>
+                    <CardDescription className="line-clamp-2">
+                      {election.description || "No description provided"}
+                    </CardDescription>
+                  </CardHeader>
 
-                <CardContent className="flex-1 flex flex-col justify-between">
-                  {/* Countdown Timer */}
-                  {election.status !== "finished" && (
-                    <div className="mb-4">
-                      <CountdownTimer
-                        targetDate={
-                          election.status === "upcoming"
-                            ? election.startDate
-                            : election.endDate
-                        }
-                        type={election.status === "upcoming" ? "start" : "end"}
-                        status={election.status}
+                  <CardContent className="flex-1 flex flex-col justify-between">
+                    {/* Countdown Timer */}
+                    {status !== "finished" && (
+                      <div className="mb-4">
+                        <CountdownTimer
+                          targetDate={
+                            status === "upcoming"
+                              ? election.startDate
+                              : election.endDate
+                          }
+                          type={status === "upcoming" ? "start" : "end"}
+                          status={status}
+                        />
+                      </div>
+                    )}
+
+                    <div className="space-y-3 mb-4">
+                      <div className="text-sm">
+                        <p className="text-muted-foreground">Start Date</p>
+                        <p className="font-medium">
+                          {new Date(election.startDate).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            },
+                          )}
+                        </p>
+                      </div>
+                      <div className="text-sm">
+                        <p className="text-muted-foreground">End Date</p>
+                        <p className="font-medium">
+                          {new Date(election.endDate).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            },
+                          )}
+                        </p>
+                      </div>
+                      <div className="text-sm">
+                        <p className="text-muted-foreground">Candidates</p>
+                        <p className="font-medium">
+                          {election.candidates.length}
+                        </p>
+                      </div>
+                      <div className="text-sm">
+                        <p className="text-muted-foreground">Total Votes</p>
+                        <p className="font-medium">{election._count.votes}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-x-3 flex flex-1">
+                      <Link
+                        href={`/admin/elections/${election.id}`}
+                        className="block flex-1"
+                      >
+                        <Button variant="outline" className="w-full">
+                          Manage Candidates
+                        </Button>
+                      </Link>
+
+                      <ElectionActions
+                        electionId={election.id}
+                        currentStatus={status}
                       />
                     </div>
-                  )}
-
-                  <div className="space-y-3 mb-4">
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">Start Date</p>
-                      <p className="font-medium">
-                        {new Date(election.startDate).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">End Date</p>
-                      <p className="font-medium">
-                        {new Date(election.endDate).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">Candidates</p>
-                      <p className="font-medium">
-                        {election.candidates.length}
-                      </p>
-                    </div>
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">Total Votes</p>
-                      <p className="font-medium">{election._count.votes}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-x-3 flex flex-1">
-                    <Link
-                      href={`/admin/elections/${election.id}`}
-                      className="block flex-1"
-                    >
-                      <Button variant="outline" className="w-full">
-                        Manage Candidates
-                      </Button>
-                    </Link>
-
-                    <ElectionActions
-                      electionId={election.id}
-                      currentStatus={election.status}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>
