@@ -20,6 +20,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import Screen from "@/components/Screen";
 
 export default async function HomePage() {
   const session = await auth();
@@ -46,6 +47,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50">
+      <Screen />
       <section className="relative overflow-hidden border-b border-emerald-100">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.16),transparent_30%)]" />
         <div className="container relative mx-auto px-4 py-20 lg:py-24">
@@ -187,7 +189,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
       {/* Features Section */}
       <section className="py-16 lg:py-20">
         <div className="container mx-auto px-4">
@@ -246,7 +247,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
       {/* Active Elections Section */}
       {!session && liveElections.length > 0 && (
         <section className="py-16 bg-white/70 border-y border-emerald-100">
@@ -320,7 +320,6 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
       {/* CTA Section */}
       {!session && (
         <section className="py-16">

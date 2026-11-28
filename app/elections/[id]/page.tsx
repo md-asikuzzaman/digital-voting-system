@@ -18,6 +18,7 @@ import Image from "next/image";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
+
 export default async function ElectionPage({
   params,
 }: {

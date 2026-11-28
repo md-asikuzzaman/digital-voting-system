@@ -90,7 +90,6 @@ export default async function Home() {
           )}
         </div>
       </section>
-
       {/* Features Section */}
       <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto">
@@ -156,7 +155,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
       {/* How It Works Section */}
       <section className="py-20 px-4 bg-white">
         <div className="container mx-auto">
@@ -211,7 +209,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
       {/* Trust & Security Section */}
       <section className="py-20 px-4 bg-gradient-to-r from-emerald-50 to-green-50">
         <div className="container mx-auto">
@@ -237,7 +234,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
       {/* CTA Section */}
       <section className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-700 text-white py-20 px-4 relative overflow-hidden">
         {/* Decorative elements */}
