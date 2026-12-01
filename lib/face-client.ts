@@ -48,8 +48,8 @@ export async function loadFaceModels() {
 export async function getFaceEmbedding(video: HTMLVideoElement) {
   const api = await loadFaceModels();
 
-  const result = await api
-    .detectSingleFace(
+  const results = await api
+    .detectAllFaces(
       video,
       new api.TinyFaceDetectorOptions({
         inputSize: 416,
@@ -57,11 +57,19 @@ export async function getFaceEmbedding(video: HTMLVideoElement) {
       }),
     )
     .withFaceLandmarks()
-    .withFaceDescriptor();
+    .withFaceDescriptors();
+
+  const result = results.sort(
+    (left, right) => right.detection.score - left.detection.score,
+  )[0];
 
   if (!result) {
-    throw new Error("No face detected. Please look at the camera.");
+    throw new Error(
+      "No face detected. Center your face in the camera and try again.",
+    );
   }
+
+  console.log(result.descriptor);
 
   return Array.from(result.descriptor);
 }
