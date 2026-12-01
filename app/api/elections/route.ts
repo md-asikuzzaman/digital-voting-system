@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { parseElectionDateTime } from "@/lib/date";
+import { getEffectiveElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
@@ -21,7 +22,12 @@ export async function GET() {
       orderBy: { startDate: "desc" },
       include: { candidates: true },
     });
-    return NextResponse.json({ elections });
+    return NextResponse.json({
+      elections: elections.map((election) => ({
+        ...election,
+        status: getEffectiveElectionStatus(election.status, election.endDate),
+      })),
+    });
   } catch (err) {
     console.error(err);
     return NextResponse.json(

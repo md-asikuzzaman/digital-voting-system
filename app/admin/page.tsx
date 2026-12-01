@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { BarChart3, CheckCircle2, Clock3, ListChecks } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { getEffectiveElectionStatus } from "@/lib/election";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -46,7 +47,10 @@ export default async function AdminPage() {
 
   const liveElections = elections.map((election) => ({
     ...election,
-    effectiveStatus: election.status,
+    effectiveStatus: getEffectiveElectionStatus(
+      election.status,
+      election.endDate,
+    ),
   }));
 
   const totalVotes = liveElections.reduce(

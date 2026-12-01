@@ -16,6 +16,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { getEffectiveElectionStatus } from "@/lib/election";
 
 export default async function VoterDashboard() {
   const session = await auth();
@@ -258,7 +259,10 @@ export default async function VoterDashboard() {
               ) : (
                 <div className="space-y-3">
                   {votingHistory.slice(0, 5).map((vote) => {
-                    const liveStatus = vote.election.status;
+                    const liveStatus = getEffectiveElectionStatus(
+                      vote.election.status,
+                      vote.election.endDate,
+                    );
 
                     return (
                       <div key={vote.id} className="rounded-md border p-3">

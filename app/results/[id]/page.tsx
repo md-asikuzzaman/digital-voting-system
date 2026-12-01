@@ -13,6 +13,7 @@ import Link from "next/link";
 import { Trophy, User } from "lucide-react";
 import Image from "next/image";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { getEffectiveElectionStatus } from "@/lib/election";
 
 export default async function ResultsPage({
   params,
@@ -45,7 +46,7 @@ export default async function ResultsPage({
     }))
     .sort((a, b) => b.votesCount - a.votesCount);
   const totalVotes = election._count.votes;
-  const status = election.status;
+  const status = getEffectiveElectionStatus(election.status, election.endDate);
 
   // Find the highest vote count
   const highestVoteCount = candidates[0]?.votesCount || 0;

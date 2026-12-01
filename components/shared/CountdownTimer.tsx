@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Clock } from "lucide-react";
 
 interface CountdownTimerProps {
@@ -22,6 +23,7 @@ export function CountdownTimer({
   type,
   status,
 }: CountdownTimerProps) {
+  const router = useRouter();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(
     calculateTimeLeft(targetDate),
   );
@@ -34,11 +36,12 @@ export function CountdownTimer({
       // If countdown is finished, clear interval
       if (newTimeLeft.total <= 0) {
         clearInterval(timer);
+        router.refresh();
       }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [targetDate]);
+  }, [router, targetDate]);
 
   if (timeLeft.total <= 0) {
     return null; // Don't show if time has passed

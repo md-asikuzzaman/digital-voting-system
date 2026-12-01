@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getEffectiveElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
@@ -24,7 +25,10 @@ export async function GET(
         { status: 404 },
       );
 
-    if (election.status !== "finished") {
+    if (
+      getEffectiveElectionStatus(election.status, election.endDate) !==
+      "finished"
+    ) {
       return NextResponse.json(
         { error: "Results are not available until the election is finished" },
         { status: 403 },

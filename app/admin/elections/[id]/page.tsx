@@ -14,6 +14,7 @@ import { AddCandidateForm } from "./_components/AddCandidateForm";
 import { CandidateCard } from "./_components/CandidateCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { CreateElectionForm } from "../../_components/CreateElectionForm";
+import { getEffectiveElectionStatus } from "@/lib/election";
 
 export default async function ManageElectionPage({
   params,
@@ -50,7 +51,7 @@ export default async function ManageElectionPage({
     notFound();
   }
 
-  const status = election.status;
+  const status = getEffectiveElectionStatus(election.status, election.endDate);
   const canManageCandidates =
     status === "upcoming" && election._count.votes === 0;
   const candidateManagementMessage =

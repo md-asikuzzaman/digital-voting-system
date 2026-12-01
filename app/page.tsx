@@ -1,13 +1,21 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getEffectiveElectionStatus } from "@/lib/election";
 import { HomePageContent } from "@/components/layout/HomePageContent";
 
 export default async function HomePage() {
+  const now = new Date();
+  const availableElectionsWhere = {
+    OR: [
+      { status: "upcoming" as const, endDate: { gt: now } },
+      { status: "active" as const, endDate: { gt: now } },
+    ],
+  };
   const [session, elections, totalVotes, availableElectionCount] =
     await Promise.all([
       auth(),
       prisma.election.findMany({
-        where: { status: { in: ["upcoming", "active"] } },
+        where: availableElectionsWhere,
         include: {
           _count: { select: { votes: true } },
           candidates: { select: { id: true } },
@@ -16,9 +24,7 @@ export default async function HomePage() {
         take: 6,
       }),
       prisma.vote.count(),
-      prisma.election.count({
-        where: { status: { in: ["upcoming", "active"] } },
-      }),
+      prisma.election.count({ where: availableElectionsWhere }),
     ]);
 
   return (
@@ -37,7 +43,7 @@ export default async function HomePage() {
         id: election.id,
         title: election.title,
         description: election.description,
-        status: election.status,
+        status: getEffectiveElectionStatus(election.status, election.endDate),
         candidatesCount: election.candidates.length,
         votesCount: election._count.votes,
       }))}

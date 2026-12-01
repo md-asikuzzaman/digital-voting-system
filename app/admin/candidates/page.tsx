@@ -8,10 +8,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
+import { getEffectiveElectionStatus } from "@/lib/election";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 
 export default async function AdminCandidatesPage() {
   const session = await auth();
@@ -32,7 +33,6 @@ export default async function AdminCandidatesPage() {
       createdAt: "desc",
     },
   });
-
   return (
     <div className="w-full">
       <div className="mb-5">
@@ -100,24 +100,17 @@ export default async function AdminCandidatesPage() {
                   </div>
                   <div className="text-sm">
                     <p className="text-muted-foreground">Election Status</p>
-                    <Badge
-                      variant={
-                        candidate.election.status === "active"
-                          ? "default"
-                          : candidate.election.status === "upcoming"
-                            ? "secondary"
-                            : "outline"
-                      }
+                    <StatusBadge
+                      status={getEffectiveElectionStatus(
+                        candidate.election.status,
+                        candidate.election.endDate,
+                      )}
                       className="mt-1"
-                    >
-                      {candidate.election.status}
-                    </Badge>
+                    />
                   </div>
                   <div className="text-sm">
                     <p className="text-muted-foreground">Total Votes</p>
-                    <p className="font-medium">
-                      {candidate._count.votes}
-                    </p>
+                    <p className="font-medium">{candidate._count.votes}</p>
                   </div>
                 </div>
 

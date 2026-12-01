@@ -191,6 +191,22 @@ export async function updateElectionStatus(
       return { success: false, error: "Invalid election status update" };
     }
 
+    if (statusResult.data === "active") {
+      const election = await prisma.election.findUnique({
+        where: { id: electionId },
+        select: { endDate: true },
+      });
+      if (!election) {
+        return { success: false, error: "Election not found" };
+      }
+      if (election.endDate <= new Date()) {
+        return {
+          success: false,
+          error: "An election cannot be activated after its end time.",
+        };
+      }
+    }
+
     await prisma.election.update({
       where: { id: electionId },
       data: { status: statusResult.data },

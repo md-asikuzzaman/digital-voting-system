@@ -16,6 +16,7 @@ import { User, CheckCircle2, FacebookIcon, ScanFace } from "lucide-react";
 import Image from "next/image";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { getEffectiveElectionStatus } from "@/lib/election";
 
 export default async function ElectionPage({
   params,
@@ -45,7 +46,7 @@ export default async function ElectionPage({
     notFound();
   }
 
-  const status = election.status;
+  const status = getEffectiveElectionStatus(election.status, election.endDate);
   const userHasVoted = await hasUserVoted(election.id);
   const isActive = status === "active";
   const voter =

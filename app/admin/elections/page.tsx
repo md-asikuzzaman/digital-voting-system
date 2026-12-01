@@ -14,6 +14,7 @@ import Link from "next/link";
 import { CreateElectionForm } from "../_components/CreateElectionForm";
 import { ElectionActions } from "../_components/ElectionActions";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
+import { getEffectiveElectionStatus } from "@/lib/election";
 
 export default async function AdminElectionsPage() {
   const session = await auth();
@@ -35,10 +36,12 @@ export default async function AdminElectionsPage() {
     },
   });
 
-  // Use the administrator-managed status as the source of truth.
   const electionsWithLiveStatus = elections.map((election) => ({
     ...election,
-    effectiveStatus: election.status,
+    effectiveStatus: getEffectiveElectionStatus(
+      election.status,
+      election.endDate,
+    ),
   }));
 
   return (

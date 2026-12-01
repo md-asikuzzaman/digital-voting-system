@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import {
-  compareFaces,
-  faceDescriptorSchema,
-} from "@/lib/face-descriptor";
+import { getEffectiveElectionStatus } from "@/lib/election";
+import { compareFaces, faceDescriptorSchema } from "@/lib/face-descriptor";
 import { z } from "zod";
 
 const voteSchema = z.object({
@@ -30,7 +28,7 @@ export async function POST(req: Request) {
     const [election, voter, candidate] = await Promise.all([
       prisma.election.findUnique({
         where: { id: electionId },
-        select: { status: true },
+        select: { status: true, endDate: true },
       }),
       prisma.user.findUnique({
         where: { id: session.user.id },
@@ -47,7 +45,10 @@ export async function POST(req: Request) {
     ]);
 
     if (!election) {
-      return NextResponse.json({ error: "Election not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Election not found" },
+        { status: 404 },
+      );
     }
     if (
       !voter ||
@@ -82,9 +83,11 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    if (election.status !== "active") {
+    if (
+      getEffectiveElectionStatus(election.status, election.endDate) !== "active"
+    ) {
       return NextResponse.json(
-        { error: "Election is not active" },
+        { error: "Election is not active or its voting period has ended" },
         { status: 400 },
       );
     }

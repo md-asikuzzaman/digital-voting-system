@@ -13,6 +13,7 @@ import Link from "next/link";
 import { hasUserVoted } from "@/app/actions/vote";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { getEffectiveElectionStatus } from "@/lib/election";
 
 export default async function ElectionsPage() {
   const session = await auth();
@@ -70,7 +71,10 @@ export default async function ElectionsPage() {
       ) : (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {elections.map((election) => {
-            const status = election.status;
+            const status = getEffectiveElectionStatus(
+              election.status,
+              election.endDate,
+            );
             const hasVoted = votedElectionIds.has(election.id);
             const isActive = status === "active";
             const isUpcoming = status === "upcoming";

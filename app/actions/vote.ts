@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getEffectiveElectionStatus } from "@/lib/election";
 import { revalidatePath } from "next/cache";
 import {
   compareFaces,
@@ -38,7 +39,7 @@ export async function castVote(
       }),
       prisma.election.findUnique({
         where: { id: electionId },
-        select: { status: true },
+        select: { status: true, endDate: true },
       }),
       prisma.candidate.findUnique({
         where: { id: candidateId },
@@ -58,8 +59,14 @@ export async function castVote(
       };
     }
 
-    if (!election || election.status !== "active") {
-      return { success: false, error: "This election is not active." };
+    if (
+      !election ||
+      getEffectiveElectionStatus(election.status, election.endDate) !== "active"
+    ) {
+      return {
+        success: false,
+        error: "This election is not active or its voting period has ended.",
+      };
     }
 
     if (!candidate || candidate.electionId !== electionId) {
