@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { hasUserVoted } from "@/app/actions/vote";
 import { VoteButton } from "./_components/VoteButton";
-import { User, CheckCircle2 } from "lucide-react";
+import { User, CheckCircle2, FacebookIcon, ScanFace } from "lucide-react";
 import Image from "next/image";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -216,10 +216,11 @@ export default async function ElectionPage({
           voter?.faceStatus !== "verified" &&
           isActive &&
           !userHasVoted && (
-            <Card className="mb-5 shadow-none">
-              <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-muted-foreground">
-                  Admin-approved face verification is required before voting.
+            <Card className="mt-4 shadow-none">
+              <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted-foreground flex items-center gap-2">
+                  <ScanFace />
+                  Face verification is required before voting.
                 </p>
                 <Link href="/profile">
                   <Button variant="outline" size="sm">

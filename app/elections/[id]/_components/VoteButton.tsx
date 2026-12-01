@@ -39,6 +39,7 @@ export function VoteButton({
   const blinkSeenRef = useRef(false);
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [voteConfirmed, setVoteConfirmed] = useState(false);
   const [cameraRequested, setCameraRequested] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState("");
@@ -228,10 +229,7 @@ export function VoteButton({
   }
 
   function handleVote() {
-    if (!confirm(`Cast your vote for ${candidateName}? This cannot be undone.`)) {
-      return;
-    }
-
+    setVoteConfirmed(false);
     setDialogOpen(true);
   }
 
@@ -285,73 +283,106 @@ export function VoteButton({
           className="max-h-[90vh] overflow-y-auto sm:max-w-xl"
           showCloseButton={!isSubmitting}
         >
-          <DialogHeader>
-            <DialogTitle>Verify your face to vote</DialogTitle>
-            <DialogDescription>
-              We will compare a live face scan with the face profile approved
-              for your account before submitting your vote for {candidateName}.
-            </DialogDescription>
-          </DialogHeader>
-
-          {cameraError && (
-            <p role="alert" className="text-sm text-destructive">
-              Camera unavailable: {cameraError}
-            </p>
-          )}
-
-          {!cameraRequested ? (
-            <Button onClick={startCamera} className="gap-2">
-              <Camera className="h-4 w-4" />
-              Start face check
-            </Button>
-          ) : (
+          {!voteConfirmed ? (
             <>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border bg-slate-950">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  muted
-                  playsInline
-                  aria-label="Live camera preview for voting face verification"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <canvas
-                  ref={canvasRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full"
-                />
-              </div>
-              <p aria-live="polite" className="text-sm text-muted-foreground">
-                {!cameraReady
-                  ? "Loading face models and camera..."
-                  : blinkSeen
-                    ? "Liveness check complete. Ensure only your face is visible."
-                    : "Look at the camera and blink to continue."}
-              </p>
+              <DialogHeader>
+                <DialogTitle>Confirm your vote</DialogTitle>
+                <DialogDescription>
+                  Cast your vote for {candidateName}? This cannot be undone.
+                </DialogDescription>
+              </DialogHeader>
               <DialogFooter>
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    stopCamera();
-                    setDialogOpen(false);
-                  }}
-                  disabled={isSubmitting}
+                  onClick={() => setDialogOpen(false)}
                 >
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleVerifyAndVote}
-                  disabled={!cameraReady || !blinkSeen || isSubmitting}
-                  className="gap-2"
+                  variant="destructive"
+                  onClick={() => setVoteConfirmed(true)}
                 >
-                  {isSubmitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Camera className="h-4 w-4" />
-                  )}
-                  {isSubmitting ? "Verifying and voting..." : "Verify and vote"}
+                  Continue
                 </Button>
               </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>Verify your face to vote</DialogTitle>
+                <DialogDescription>
+                  We will compare a live face scan with the face profile
+                  approved for your account before submitting your vote for{" "}
+                  {candidateName}.
+                </DialogDescription>
+              </DialogHeader>
+
+              {cameraError && (
+                <p role="alert" className="text-sm text-destructive">
+                  Camera unavailable: {cameraError}
+                </p>
+              )}
+
+              {!cameraRequested ? (
+                <Button onClick={startCamera} className="gap-2">
+                  <Camera className="h-4 w-4" />
+                  Start face check
+                </Button>
+              ) : (
+                <>
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl border bg-slate-950">
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      muted
+                      playsInline
+                      aria-label="Live camera preview for voting face verification"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <canvas
+                      ref={canvasRef}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                    />
+                  </div>
+                  <p
+                    aria-live="polite"
+                    className="text-sm text-muted-foreground"
+                  >
+                    {!cameraReady
+                      ? "Loading face models and camera..."
+                      : blinkSeen
+                        ? "Liveness check complete. Ensure only your face is visible."
+                        : "Look at the camera and blink to continue."}
+                  </p>
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        stopCamera();
+                        setDialogOpen(false);
+                      }}
+                      disabled={isSubmitting}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleVerifyAndVote}
+                      disabled={!cameraReady || !blinkSeen || isSubmitting}
+                      className="gap-2"
+                    >
+                      {isSubmitting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Camera className="h-4 w-4" />
+                      )}
+                      {isSubmitting
+                        ? "Verifying and voting..."
+                        : "Verify and vote"}
+                    </Button>
+                  </DialogFooter>
+                </>
+              )}
             </>
           )}
         </DialogContent>

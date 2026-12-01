@@ -3,7 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { BadgeCheck, ChevronLeft, CircleUserRound } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FaceVerification } from "./_components/FaceVerification";
@@ -33,11 +38,11 @@ export default async function ProfilePage() {
 
   return (
     <main className="min-h-[calc(100vh-3.5rem)] bg-muted/30">
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-        <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="border-b bg-background px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <CircleUserRound className="size-5" />
+            <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <CircleUserRound className="size-4" />
             </div>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">Profile</h1>
@@ -53,30 +58,35 @@ export default async function ProfilePage() {
             </Button>
           </Link>
         </div>
+      </div>
 
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
         <div className="grid gap-4 md:grid-cols-[0.85fr_1.15fr]">
           <Card className="h-fit">
-            <CardContent className="space-y-4 p-4 sm:p-5">
+            <CardHeader className="px-4 pb-2 pt-4">
+              <CardTitle className="text-base">Account details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 px-4 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted font-semibold">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{user.name}</p>
+                  <p className="truncate font-medium">{user.name}</p>
                   <p className="truncate text-sm text-muted-foreground">
                     {user.email}
                   </p>
                 </div>
               </div>
 
-              <dl className="divide-y text-sm">
-                <div className="flex items-center justify-between gap-4 py-3">
+              <dl className="divide-y rounded-md border px-3 text-sm">
+                <div className="flex items-center justify-between gap-4 py-2.5">
                   <dt className="text-muted-foreground">Member since</dt>
                   <dd className="text-right font-medium">
                     {user.createdAt.toLocaleDateString()}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-4 py-3">
+                <div className="flex items-center justify-between gap-4 py-2.5">
                   <dt className="text-muted-foreground">Face status</dt>
                   <dd>
                     {user.faceStatus === "verified" ? (
@@ -96,15 +106,15 @@ export default async function ProfilePage() {
           </Card>
 
           <Card>
-            <CardContent className="space-y-3 p-4 sm:p-5">
-              <div>
-                <h2 className="font-semibold">Face verification</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {user.faceProfile
-                    ? "Your one-time submission and review status."
-                    : "Submit one face scan for administrator review."}
-                </p>
-              </div>
+            <CardHeader className="px-4 pb-2 pt-4">
+              <CardTitle className="text-base">Face verification</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {user.faceProfile
+                  ? "Your one-time submission and review status."
+                  : "Submit one face scan for administrator review."}
+              </p>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
               <FaceVerification
                 status={user.faceStatus}
                 hasSubmitted={Boolean(user.faceProfile)}

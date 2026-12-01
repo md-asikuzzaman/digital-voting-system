@@ -8,7 +8,6 @@ import NavbarProfileDropdown from "./components/NavbarProfileDropdown";
 
 const Header = () => {
   const pathname = usePathname();
-  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
@@ -17,7 +16,7 @@ const Header = () => {
           <NavbarLogo />
         </div>
 
-        {!isAdmin && (
+        {pathname === "/admin" || pathname.startsWith("/admin/") ? null : (
           <div className="hidden flex-1 items-center md:flex">
             <NavbarLinks />
           </div>
@@ -25,7 +24,7 @@ const Header = () => {
 
         <div className="ml-auto flex items-center gap-2">
           <NavbarProfileDropdown />
-          {!isAdmin && (
+          {pathname === "/admin" || pathname.startsWith("/admin/") ? null : (
             <div className="md:hidden">
               <NavbarMobileMenu />
             </div>

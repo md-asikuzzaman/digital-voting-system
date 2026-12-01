@@ -4,7 +4,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import Footer from "./Footer";
-import { HomeProfileShortcut } from "./HomeProfileShortcut";
 
 type HomeElection = {
   id: string;
@@ -124,20 +123,12 @@ export function HomePageContent({
           <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="text-lg font-semibold">Current elections</h2>
-              <div className="flex items-center gap-4">
-                <Link
-                  href="/elections"
-                  className="text-sm font-medium text-primary hover:underline"
-                >
-                  View all
-                </Link>
-                <Link
-                  href="/auth/login"
-                  className="text-sm font-medium text-primary hover:underline"
-                >
-                  Sign in
-                </Link>
-              </div>
+              <Link
+                href="/elections"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                View all
+              </Link>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {availableElections.map((election) => (
@@ -167,24 +158,23 @@ export function HomePageContent({
         )}
 
         <section className="border-t bg-muted/20">
-          <div className="mx-auto grid max-w-7xl gap-3 px-4 py-5 text-sm sm:grid-cols-3 sm:px-6">
+          <div className="mx-auto grid max-w-7xl gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6">
             {[
               "Admin-reviewed voter verification",
               "One ballot per election",
               "Clear election results",
             ].map((item) => (
-              <div
-                key={item}
-                className="flex items-center gap-2 text-muted-foreground"
-              >
-                <Check className="size-4 shrink-0 text-primary" />
-                {item}
-              </div>
+              <Card key={item} className="bg-background shadow-sm">
+                <CardContent className="flex min-h-20 items-center gap-3 p-4">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Check className="size-4" />
+                  </span>
+                  <p className="text-sm font-medium">{item}</p>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </section>
-
-        <HomeProfileShortcut role={user?.role} />
       </main>
       <Footer />
     </>

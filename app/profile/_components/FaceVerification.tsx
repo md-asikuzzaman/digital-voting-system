@@ -228,7 +228,6 @@ export function FaceVerification({
       const descriptor = await getFaceEmbedding(video);
       const result = await submitFaceVerification(descriptor);
 
-
       if (!result.success) {
         toast.error(result.error);
         return;
@@ -277,11 +276,6 @@ export function FaceVerification({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Complete a one-time face scan. Your scan will be sent for administrator
-        review before verification is approved.
-      </p>
-
       {cameraError && (
         <p role="alert" className="text-sm text-destructive">
           Camera unavailable: {cameraError}
@@ -295,7 +289,7 @@ export function FaceVerification({
         </Button>
       ) : (
         <>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-md border bg-slate-950">
+          <div className="relative aspect-video max-w-xl overflow-hidden rounded-md border bg-slate-950">
             <video
               ref={videoRef}
               autoPlay
