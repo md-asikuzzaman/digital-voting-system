@@ -129,18 +129,6 @@ export default async function ElectionPage({
                   </div>
                 </div>
               </div>
-
-              {!isActive && (
-                <Card className="shadow-none lg:max-w-sm">
-                  <CardContent className="py-3">
-                    <p className="text-sm text-muted-foreground">
-                      {status === "upcoming"
-                        ? "This election has not started yet"
-                        : "This election has ended"}
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
             </div>
           </CardContent>
         </Card>
@@ -231,14 +219,6 @@ export default async function ElectionPage({
               </CardContent>
             </Card>
           )}
-
-        {status === "finished" && (
-          <div className="mt-8 text-center">
-            <Link href={`/results/${election.id}`}>
-              <Button size="lg">View Full Results</Button>
-            </Link>
-          </div>
-        )}
       </div>
     </main>
   );
