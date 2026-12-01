@@ -45,7 +45,10 @@ export async function loadFaceModels() {
   return faceApi;
 }
 
-export async function getFaceEmbedding(video: HTMLVideoElement) {
+export async function getFaceEmbedding(
+  video: HTMLVideoElement,
+  options: { requireSingleFace?: boolean } = {},
+) {
   const api = await loadFaceModels();
 
   const results = await api
@@ -59,6 +62,14 @@ export async function getFaceEmbedding(video: HTMLVideoElement) {
     .withFaceLandmarks()
     .withFaceDescriptors();
 
+  if (options.requireSingleFace && results.length !== 1) {
+    throw new Error(
+      results.length === 0
+        ? "No face detected. Center your face in the camera and try again."
+        : "Only one face can be visible during verification.",
+    );
+  }
+
   const result = results.sort(
     (left, right) => right.detection.score - left.detection.score,
   )[0];
@@ -69,30 +80,5 @@ export async function getFaceEmbedding(video: HTMLVideoElement) {
     );
   }
 
-  console.log(result.descriptor);
-
   return Array.from(result.descriptor);
-}
-
-export function compareFaces(
-  registered: number[],
-  current: number[],
-  threshold = 0.5,
-) {
-  if (registered.length !== 128 || current.length !== 128) {
-    throw new Error("Invalid face descriptor");
-  }
-
-  let sumSq = 0;
-  for (let i = 0; i < 128; i++) {
-    const diff = registered[i] - current[i];
-    sumSq += diff * diff;
-  }
-
-  const distance = Math.sqrt(sumSq);
-
-  return {
-    matched: distance < threshold,
-    distance,
-  };
 }

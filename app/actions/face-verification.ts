@@ -4,8 +4,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { faceDescriptorSchema } from "@/lib/face-descriptor";
 
-const descriptorSchema = z.array(z.number().finite()).length(128);
 const statusSchema = z.enum(["pending", "verified", "rejected"]);
 
 export async function submitFaceVerification(descriptor: number[]) {
@@ -14,7 +14,7 @@ export async function submitFaceVerification(descriptor: number[]) {
     return { success: false, error: "Only signed-in voters can submit verification" };
   }
 
-  const parsed = descriptorSchema.safeParse(descriptor);
+  const parsed = faceDescriptorSchema.safeParse(descriptor);
   if (!parsed.success) {
     return { success: false, error: "Invalid face scan. Please try again." };
   }

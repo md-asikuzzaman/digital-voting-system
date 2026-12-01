@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  compareFaces,
+  faceDescriptorSchema,
+} from "@/lib/face-descriptor";
 import { z } from "zod";
 
 const voteSchema = z.object({
   candidateId: z.string().min(1),
   electionId: z.string().min(1),
+  descriptor: faceDescriptorSchema,
 });
 
 export async function POST(req: Request) {
@@ -20,7 +25,7 @@ export async function POST(req: Request) {
     if (!parsed.success)
       return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
-    const { candidateId, electionId } = parsed.data;
+    const { candidateId, electionId, descriptor } = parsed.data;
 
     const [election, voter, candidate] = await Promise.all([
       prisma.election.findUnique({
@@ -29,7 +34,11 @@ export async function POST(req: Request) {
       }),
       prisma.user.findUnique({
         where: { id: session.user.id },
-        select: { role: true, faceStatus: true },
+        select: {
+          role: true,
+          faceStatus: true,
+          faceProfile: { select: { descriptor: true } },
+        },
       }),
       prisma.candidate.findUnique({
         where: { id: candidateId },
@@ -43,13 +52,30 @@ export async function POST(req: Request) {
     if (
       !voter ||
       voter.role !== "voter" ||
-      voter.faceStatus !== "verified"
+      voter.faceStatus !== "verified" ||
+      !voter.faceProfile
     ) {
       return NextResponse.json(
         { error: "Admin-approved face verification is required" },
         { status: 403 },
       );
     }
+
+    const registeredDescriptor = faceDescriptorSchema.safeParse(
+      voter.faceProfile.descriptor,
+    );
+    if (!registeredDescriptor.success) {
+      throw new Error("Stored face descriptor is invalid");
+    }
+
+    const faceMatch = compareFaces(registeredDescriptor.data, descriptor);
+    if (!faceMatch.matched) {
+      return NextResponse.json(
+        { error: "Live face does not match the approved face profile" },
+        { status: 403 },
+      );
+    }
+
     if (!candidate || candidate.electionId !== electionId) {
       return NextResponse.json(
         { error: "Invalid candidate for this election" },

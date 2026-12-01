@@ -3,8 +3,16 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import {
+  compareFaces,
+  faceDescriptorSchema,
+} from "@/lib/face-descriptor";
 
-export async function castVote(candidateId: string, electionId: string) {
+export async function castVote(
+  candidateId: string,
+  electionId: string,
+  liveDescriptor: number[],
+) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -14,14 +22,35 @@ export async function castVote(candidateId: string, electionId: string) {
       return { success: false, error: "Only voters can cast votes." };
     }
 
-    const voter = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true, faceStatus: true },
-    });
+    const parsedDescriptor = faceDescriptorSchema.safeParse(liveDescriptor);
+    if (!parsedDescriptor.success) {
+      return { success: false, error: "Invalid face scan. Please try again." };
+    }
+
+    const [voter, election, candidate] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          role: true,
+          faceStatus: true,
+          faceProfile: { select: { descriptor: true } },
+        },
+      }),
+      prisma.election.findUnique({
+        where: { id: electionId },
+        select: { status: true },
+      }),
+      prisma.candidate.findUnique({
+        where: { id: candidateId },
+        select: { electionId: true },
+      }),
+    ]);
+
     if (
       !voter ||
       voter.role !== "voter" ||
-      voter.faceStatus !== "verified"
+      voter.faceStatus !== "verified" ||
+      !voter.faceProfile
     ) {
       return {
         success: false,
@@ -29,20 +58,30 @@ export async function castVote(candidateId: string, electionId: string) {
       };
     }
 
-    const election = await prisma.election.findUnique({
-      where: { id: electionId },
-      select: { status: true },
-    });
     if (!election || election.status !== "active") {
       return { success: false, error: "This election is not active." };
     }
 
-    const candidate = await prisma.candidate.findUnique({
-      where: { id: candidateId },
-      select: { electionId: true },
-    });
     if (!candidate || candidate.electionId !== electionId) {
       return { success: false, error: "Invalid candidate for this election." };
+    }
+
+    const registeredDescriptor = faceDescriptorSchema.safeParse(
+      voter.faceProfile.descriptor,
+    );
+    if (!registeredDescriptor.success) {
+      throw new Error("Stored face descriptor is invalid");
+    }
+
+    const faceMatch = compareFaces(
+      registeredDescriptor.data,
+      parsedDescriptor.data,
+    );
+    if (!faceMatch.matched) {
+      return {
+        success: false,
+        error: "Your live face does not match your approved face profile.",
+      };
     }
 
     await prisma.vote.create({
