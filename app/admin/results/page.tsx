@@ -45,7 +45,7 @@ export default async function AdminResultsPage() {
   });
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="w-full">
       <div className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Results</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -202,6 +202,6 @@ export default async function AdminResultsPage() {
           })}
         </div>
       )}
-    </main>
+    </div>
   );
 }

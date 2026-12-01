@@ -42,7 +42,7 @@ export default async function AdminElectionsPage() {
   }));
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="w-full">
       <div className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">
           Manage elections
@@ -171,6 +171,6 @@ export default async function AdminElectionsPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

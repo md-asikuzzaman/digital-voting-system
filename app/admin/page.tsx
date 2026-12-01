@@ -67,7 +67,7 @@ export default async function AdminPage() {
   });
 
   return (
-    <main className="mx-auto max-w-7xl">
+    <div className="w-full">
       <div className="mb-5 flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
@@ -225,6 +225,6 @@ export default async function AdminPage() {
           </Card>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -61,7 +61,7 @@ export default async function ManageElectionPage({
         : "Candidates can be managed until voting begins.";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="w-full">
       <div className="mb-5">
         <Link href="/admin/elections">
           <Button variant="ghost" size="sm" className="mb-2 -ml-2">
@@ -163,6 +163,6 @@ export default async function ManageElectionPage({
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
