@@ -17,7 +17,6 @@ import Image from "next/image";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
-
 export default async function ElectionPage({
   params,
 }: {
@@ -49,12 +48,13 @@ export default async function ElectionPage({
   const status = election.status;
   const userHasVoted = await hasUserVoted(election.id);
   const isActive = status === "active";
-  const voter = session.user?.role === "voter"
-    ? await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: { faceStatus: true },
-      })
-    : null;
+  const voter =
+    session.user?.role === "voter"
+      ? await prisma.user.findUnique({
+          where: { id: session.user.id },
+          select: { faceStatus: true },
+        })
+      : null;
   const canVote =
     isActive &&
     !userHasVoted &&
@@ -64,26 +64,8 @@ export default async function ElectionPage({
   return (
     <main className="min-h-screen bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <Link href={session.user?.role === "admin" ? "/admin" : "/dashboard"}>
-          <Button variant="ghost" size="sm" className="mb-3 -ml-2">
-            ← Back to Dashboard
-          </Button>
-        </Link>
-
         <Card className="mb-5 overflow-hidden">
           <CardContent className="p-4 sm:p-5">
-            {userHasVoted && (
-              <Card className="mb-4 border-primary/20 bg-primary/5 shadow-none">
-                <CardContent className="py-3">
-                  <div className="flex items-center gap-2 text-primary">
-                    <CheckCircle2 className="h-5 w-5" />
-                    <p className="font-medium">
-                      You have already voted in this election
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex-1">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -91,6 +73,12 @@ export default async function ElectionPage({
                     {election.title}
                   </h1>
                   <StatusBadge status={status} />
+                  {userHasVoted && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary">
+                      <CheckCircle2 className="size-3.5" />
+                      You have already voted in this election
+                    </span>
+                  )}
                 </div>
                 <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
                   {election.description || "No description provided"}
@@ -117,36 +105,26 @@ export default async function ElectionPage({
 
                 <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                   <div className="rounded-md bg-muted/60 p-3">
-                    <p className="text-xs text-muted-foreground">
-                      Start Date
-                    </p>
+                    <p className="text-xs text-muted-foreground">Start Date</p>
                     <p className="mt-1 font-medium">
                       {new Date(election.startDate).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="rounded-md bg-muted/60 p-3">
-                    <p className="text-xs text-muted-foreground">
-                      End Date
-                    </p>
+                    <p className="text-xs text-muted-foreground">End Date</p>
                     <p className="mt-1 font-medium">
                       {new Date(election.endDate).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="rounded-md bg-muted/60 p-3">
-                    <p className="text-xs text-muted-foreground">
-                      Candidates
-                    </p>
+                    <p className="text-xs text-muted-foreground">Candidates</p>
                     <p className="mt-1 font-medium">
                       {election.candidates.length}
                     </p>
                   </div>
                   <div className="rounded-md bg-muted/60 p-3">
-                    <p className="text-xs text-muted-foreground">
-                      Total Votes
-                    </p>
-                    <p className="mt-1 font-medium">
-                      {election._count.votes}
-                    </p>
+                    <p className="text-xs text-muted-foreground">Total Votes</p>
+                    <p className="mt-1 font-medium">{election._count.votes}</p>
                   </div>
                 </div>
               </div>

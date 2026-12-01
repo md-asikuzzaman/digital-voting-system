@@ -60,12 +60,6 @@ export default async function ResultsPage({
   return (
     <main className="min-h-screen bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <Link href={session?.user?.role === "admin" ? "/admin" : "/dashboard"}>
-          <Button variant="ghost" size="sm" className="mb-3 -ml-2">
-            ← Back to Dashboard
-          </Button>
-        </Link>
-
         <Card className="mb-5">
           <CardContent className="p-4 sm:p-5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -94,9 +88,7 @@ export default async function ResultsPage({
                   </div>
                   <div className="rounded-md bg-muted/60 p-3">
                     <span className="text-muted-foreground">Status</span>
-                    <div className="mt-1 font-medium capitalize">
-                      {status}
-                    </div>
+                    <div className="mt-1 font-medium capitalize">{status}</div>
                   </div>
                 </div>
               </div>

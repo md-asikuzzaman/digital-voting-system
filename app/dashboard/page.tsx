@@ -1,25 +1,20 @@
-import { auth, signOut } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { hasUserVoted } from "@/app/actions/vote";
 import {
   BadgeCheck,
   BarChart3,
   Calendar,
   CheckCircle,
-  LogOut,
-  Users,
 } from "lucide-react";
-import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
 export default async function VoterDashboard() {
@@ -29,18 +24,10 @@ export default async function VoterDashboard() {
     redirect("/auth/login");
   }
 
-  // Fetch all elections and derive their live status from the dates
-  const elections = await prisma.election.findMany({
-    include: {
-      candidates: true,
-      _count: {
-        select: { votes: true },
-      },
-    },
-    orderBy: {
-      startDate: "desc",
-    },
-  });
+  const [activeElections, upcomingElections] = await Promise.all([
+    prisma.election.count({ where: { status: "active" } }),
+    prisma.election.count({ where: { status: "upcoming" } }),
+  ]);
 
   const voterProfile = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -63,31 +50,7 @@ export default async function VoterDashboard() {
 
   const votingHistory = voterProfile?.votes ?? [];
 
-  const liveElections = elections
-    .map((election) => ({
-      ...election,
-      effectiveStatus: election.status,
-    }))
-    .filter((election) => election.effectiveStatus !== "finished");
-
-  // Check which elections the user has voted in
-  const votedElectionIds = await Promise.all(
-    liveElections.map(async (election) => {
-      const voted = await hasUserVoted(election.id);
-      return voted ? election.id : null;
-    }),
-  );
-
-  const votedElections = new Set(votedElectionIds.filter(Boolean));
-
-  // Calculate stats
-  const activeElections = liveElections.filter(
-    (e) => e.effectiveStatus === "active",
-  ).length;
-  const upcomingElections = liveElections.filter(
-    (e) => e.effectiveStatus === "upcoming",
-  ).length;
-  const votesSubmitted = votedElections.size;
+  const votesSubmitted = votingHistory.length;
   const lastVote = votingHistory[0];
 
   return (
@@ -112,23 +75,6 @@ export default async function VoterDashboard() {
                 </div>
               </div>
             </div>
-
-            <form
-              action={async () => {
-                "use server";
-                await signOut({ redirectTo: "/" });
-              }}
-            >
-              <Button
-                type="submit"
-                variant="outline"
-                size="sm"
-                className="gap-2"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </Button>
-            </form>
           </div>
         </div>
       </div>
@@ -136,11 +82,15 @@ export default async function VoterDashboard() {
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
         <div className="grid gap-3 sm:grid-cols-3">
           <Card>
-            <CardContent className="flex items-center justify-between p-4">
+            <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Active elections</p>
-                  <p className="mt-1 text-2xl font-semibold">{activeElections}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Active elections
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold">
+                    {activeElections}
+                  </p>
                 </div>
                 <BarChart3 className="size-5 text-muted-foreground" />
               </div>
@@ -151,8 +101,12 @@ export default async function VoterDashboard() {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Upcoming elections</p>
-                  <p className="mt-1 text-2xl font-semibold">{upcomingElections}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Upcoming elections
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold">
+                    {upcomingElections}
+                  </p>
                 </div>
                 <Calendar className="size-5 text-muted-foreground" />
               </div>
@@ -164,13 +118,29 @@ export default async function VoterDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Ballots cast</p>
-                  <p className="mt-1 text-2xl font-semibold">{votesSubmitted}</p>
+                  <p className="mt-1 text-2xl font-semibold">
+                    {votesSubmitted}
+                  </p>
                 </div>
                 <CheckCircle className="size-5 text-muted-foreground" />
               </div>
             </CardContent>
           </Card>
         </div>
+
+        <Card className="mt-4">
+          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium">Ready to vote?</p>
+              <p className="text-sm text-muted-foreground">
+                Browse available elections and cast your vote.
+              </p>
+            </div>
+            <Link href="/elections">
+              <Button>Browse elections</Button>
+            </Link>
+          </CardContent>
+        </Card>
 
         <div className="mt-4 grid gap-4 xl:grid-cols-[0.85fr_1.15fr]">
           <Card>
@@ -240,9 +210,7 @@ export default async function VoterDashboard() {
                   <p className="text-xs font-medium text-muted-foreground">
                     Ballots cast
                   </p>
-                  <p className="mt-1 font-medium">
-                    {votingHistory.length}
-                  </p>
+                  <p className="mt-1 font-medium">{votingHistory.length}</p>
                 </div>
               </div>
 
@@ -290,15 +258,10 @@ export default async function VoterDashboard() {
                     const liveStatus = vote.election.status;
 
                     return (
-                      <div
-                        key={vote.id}
-                        className="rounded-md border p-3"
-                      >
+                      <div key={vote.id} className="rounded-md border p-3">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div>
-                            <p className="font-medium">
-                              {vote.election.title}
-                            </p>
+                            <p className="font-medium">{vote.election.title}</p>
                             <p className="text-sm text-muted-foreground">
                               Voted for {vote.candidate.name}
                             </p>
@@ -324,157 +287,6 @@ export default async function VoterDashboard() {
           </Card>
         </div>
 
-      <section className="mt-6 border-t pt-5">
-        <div className="mb-4">
-          <h2 className="text-lg font-semibold">Elections</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {elections.length === 0
-              ? "No elections available at the moment"
-              : `${elections.length} election${elections.length !== 1 ? "s" : ""} available for you to vote`}
-          </p>
-        </div>
-
-        {liveElections.length === 0 ? (
-          <Card>
-            <CardContent className="py-10 text-center">
-              <Users className="mx-auto mb-2 size-7 text-muted-foreground" />
-              <p className="text-sm font-medium">
-                No elections at the moment
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Check back later for active and upcoming elections
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {liveElections.map((election) => {
-              const hasVoted = votedElections.has(election.id);
-              const isActive = election.effectiveStatus === "active";
-              const isUpcoming = election.effectiveStatus === "upcoming";
-
-              return (
-                <Card
-                  key={election.id}
-                  className="flex flex-col"
-                >
-                  <CardHeader className="px-4 pb-2 pt-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-base">
-                        {election.title}
-                      </CardTitle>
-                      <StatusBadge status={election.effectiveStatus} />
-                    </div>
-                    <CardDescription className="line-clamp-2">
-                      {election.description || "No description provided"}
-                    </CardDescription>
-                  </CardHeader>
-
-                  <CardContent className="flex flex-1 flex-col justify-between px-4 pb-4">
-                    <div className="mb-4 space-y-3">
-                      {isUpcoming && (
-                        <div className="overflow-hidden rounded-md">
-                          <CountdownTimer
-                            targetDate={election.startDate}
-                            type="start"
-                            status={election.effectiveStatus}
-                          />
-                        </div>
-                      )}
-                      {isActive && (
-                        <div className="overflow-hidden rounded-md">
-                          <CountdownTimer
-                            targetDate={election.endDate}
-                            type="end"
-                            status={election.effectiveStatus}
-                          />
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="rounded-md bg-muted/60 p-3">
-                          <p className="text-xs text-muted-foreground">
-                            Candidates
-                          </p>
-                          <p className="mt-1 text-lg font-semibold">
-                            {election.candidates.length}
-                          </p>
-                        </div>
-                        <div className="rounded-md bg-muted/60 p-3">
-                          <p className="text-xs text-muted-foreground">
-                            Total Votes
-                          </p>
-                          <p className="mt-1 text-lg font-semibold">
-                            {election._count.votes}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3 border-t pt-3 text-sm">
-                        <div>
-                          <p className="text-xs text-muted-foreground">
-                            Start
-                          </p>
-                          <p className="mt-1 font-medium">
-                            {new Date(election.startDate).toLocaleDateString(
-                              "en-US",
-                              {
-                                month: "short",
-                                day: "numeric",
-                              },
-                            )}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground">
-                            End
-                          </p>
-                          <p className="mt-1 font-medium">
-                            {new Date(election.endDate).toLocaleDateString(
-                              "en-US",
-                              {
-                                month: "short",
-                                day: "numeric",
-                              },
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 border-t pt-3">
-                      {hasVoted && (
-                        <div className="flex items-center gap-2 rounded-md bg-muted/60 px-3 py-2">
-                          <CheckCircle className="size-4 text-primary" />
-                          <span className="text-sm font-medium">
-                            You have voted
-                          </span>
-                        </div>
-                      )}
-
-                      <Link
-                        href={`/elections/${election.id}`}
-                        className="block"
-                      >
-                        <Button
-                          className="w-full"
-                          disabled={!isActive && !hasVoted && !isUpcoming}
-                        >
-                          {hasVoted
-                            ? "View Results"
-                            : isActive
-                              ? "Vote Now"
-                              : "View Details"}
-                        </Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </section>
       </div>
     </main>
   );

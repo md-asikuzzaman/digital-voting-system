@@ -1,13 +1,8 @@
-import Link from "next/link";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import Footer from "./Footer";
 import { HomeProfileShortcut } from "./HomeProfileShortcut";
 
@@ -55,15 +50,12 @@ export function HomePageContent({
             <div className="mt-5 flex flex-wrap gap-2">
               {user ? (
                 <>
-                  <Link href={dashboardHref}>
-                    <Button className="gap-2">
-                      Go to dashboard
-                      <ArrowRight className="size-4" />
-                    </Button>
-                  </Link>
                   {user.role !== "admin" && (
                     <Link href="/elections">
-                      <Button variant="outline">Browse elections</Button>
+                      <Button className="gap-2">
+                        Browse elections
+                        <ArrowRight className="size-4" />
+                      </Button>
                     </Link>
                   )}
                 </>
@@ -163,11 +155,7 @@ export function HomePageContent({
                       <span>{election.votesCount} votes</span>
                     </div>
                     <Link href={`/elections/${election.id}`} className="block">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full"
-                      >
+                      <Button variant="outline" size="sm" className="w-full">
                         View details
                       </Button>
                     </Link>

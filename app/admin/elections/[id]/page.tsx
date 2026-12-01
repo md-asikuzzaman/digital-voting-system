@@ -63,11 +63,6 @@ export default async function ManageElectionPage({
   return (
     <div className="w-full">
       <div className="mb-5">
-        <Link href="/admin/elections">
-          <Button variant="ghost" size="sm" className="mb-2 -ml-2">
-            ← Elections
-          </Button>
-        </Link>
         <div className="flex items-start justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
