@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -68,47 +67,30 @@ export default async function AdminPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50">
-      <div className="border-b border-emerald-100 bg-white/80 backdrop-blur">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h1 className="mt-2 text-4xl font-bold text-gray-950">
-                Admin Dashboard
-              </h1>
-              <p className="mt-3 max-w-2xl text-gray-600">
-                Manage elections, monitor voting progress, and keep candidate
-                rosters aligned with the election lifecycle.
-              </p>
-            </div>
-
-            <Card className="border-emerald-200 bg-emerald-50 shadow-sm p-0">
-              <CardContent className="flex items-center gap-4 p-3">
-                <div className="rounded-xl bg-emerald-600 p-3 text-white">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-sm text-emerald-800">Signed in as</p>
-                  <p className="font-semibold text-emerald-950">
-                    {session.user?.name || "Admin"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+    <main className="mx-auto max-w-7xl">
+      <div className="mb-5 flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Elections, turnout, and voter verification.
+          </p>
         </div>
+        <p className="text-sm text-muted-foreground">
+          Signed in as{" "}
+          <span className="font-medium text-foreground">
+            {session.user?.name || "Admin"}
+          </span>
+        </p>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
+      <div>
         <Link href="/admin/verification">
-          <Card className="mb-6 border-emerald-100 transition-shadow hover:shadow-md">
-            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <Card className="mb-4 transition-colors hover:bg-muted/20">
+            <CardContent className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-semibold text-gray-950">
-                  Face verification review
-                </p>
+                <p className="font-medium">Face verification review</p>
                 <p className="text-sm text-muted-foreground">
-                  Review voter submissions and manage approval status.
+                  Review voter submissions.
                 </p>
               </div>
               <Badge>{pendingFaceReviews} pending</Badge>
@@ -116,52 +98,49 @@ export default async function AdminPage() {
           </Card>
         </Link>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 mb-8">
+        <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatsCard
             title="Total Elections"
             value={liveElections.length}
-            description="All elections in the system"
             icon={ListChecks}
             iconClassName="text-emerald-700"
           />
           <StatsCard
             title="Active Elections"
             value={activeElections}
-            description="Currently open for voting"
             icon={BarChart3}
             iconClassName="text-green-700"
           />
           <StatsCard
             title="Upcoming Elections"
             value={upcomingElections}
-            description="Waiting to start"
             icon={Clock3}
             iconClassName="text-amber-700"
           />
           <StatsCard
             title="Total Votes"
             value={totalVotes}
-            description="Cast across all elections"
             icon={CheckCircle2}
             iconClassName="text-teal-700"
           />
         </div>
 
         <div>
-          <Card className="border-emerald-100 shadow-sm">
-            <CardHeader className="border-b border-emerald-50 bg-emerald-50/40">
-              <CardTitle className="text-2xl">Elections Overview</CardTitle>
-              <CardDescription>
-                Review election status, participation, and key management actions.
-              </CardDescription>
+          <Card>
+            <CardHeader className="px-4 pb-3 pt-4">
+              <CardTitle className="text-base">Elections</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {liveElections.length === 0 ? (
-                <div className="py-16 text-center">
-                  <p className="text-muted-foreground">
-                    No elections created yet. Create your first election from
-                    the elections management area.
+                <div className="px-4 py-10 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    No elections yet.
                   </p>
+                  <Link href="/admin/elections">
+                    <Button size="sm" className="mt-3">
+                      Create election
+                    </Button>
+                  </Link>
                 </div>
               ) : (
                 <Table>
@@ -186,10 +165,10 @@ export default async function AdminPage() {
                         <TableRow key={election.id}>
                           <TableCell className="font-medium">
                             <div>
-                              <div className="font-semibold text-gray-950">
+                              <div className="font-medium">
                                 {election.title}
                               </div>
-                              <div className="text-sm text-muted-foreground line-clamp-1">
+                              <div className="max-w-[240px] truncate text-xs text-muted-foreground">
                                 {election.description || "No description"}
                               </div>
                             </div>
@@ -246,6 +225,6 @@ export default async function AdminPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

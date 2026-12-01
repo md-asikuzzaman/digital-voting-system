@@ -34,10 +34,10 @@ export default async function AdminCandidatesPage() {
   });
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">All Candidates</h1>
-        <p className="text-muted-foreground">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">Candidates</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           View all candidates across all elections. To add or manage candidates,
           go to the specific election page.
         </p>
@@ -45,8 +45,8 @@ export default async function AdminCandidatesPage() {
 
       {candidates.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-lg mb-4">
+          <CardContent className="py-10 text-center">
+            <p className="mb-3 text-sm text-muted-foreground">
               No candidates registered yet.
             </p>
             <Link href="/admin/elections">
@@ -55,13 +55,13 @@ export default async function AdminCandidatesPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {candidates.map((candidate) => (
             <Card key={candidate.id} className="flex flex-col">
               <CardHeader>
                 <div className="flex items-center gap-4 mb-3">
                   {candidate.imageUrl ? (
-                    <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
+                    <div className="relative size-12 shrink-0 overflow-hidden rounded-full">
                       <Image
                         src={candidate.imageUrl}
                         alt={candidate.name}
@@ -70,14 +70,14 @@ export default async function AdminCandidatesPage() {
                       />
                     </div>
                   ) : (
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
-                      <span className="text-white text-2xl font-bold">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted">
+                      <span className="text-lg font-semibold">
                         {candidate.name.charAt(0).toUpperCase()}
                       </span>
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <CardTitle className="text-xl truncate">
+                    <CardTitle className="truncate text-base">
                       {candidate.name}
                     </CardTitle>
                     <CardDescription className="line-clamp-2 mt-1">
@@ -88,12 +88,12 @@ export default async function AdminCandidatesPage() {
               </CardHeader>
 
               <CardContent className="flex-1 flex flex-col justify-between">
-                <div className="space-y-3 mb-4">
+                <div className="mb-4 space-y-3">
                   <div className="text-sm">
                     <p className="text-muted-foreground mb-1">Election</p>
                     <Link
                       href={`/admin/elections/${candidate.election.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="font-medium text-primary hover:underline"
                     >
                       {candidate.election.title}
                     </Link>
@@ -115,7 +115,7 @@ export default async function AdminCandidatesPage() {
                   </div>
                   <div className="text-sm">
                     <p className="text-muted-foreground">Total Votes</p>
-                    <p className="font-medium text-lg">
+                    <p className="font-medium">
                       {candidate._count.votes}
                     </p>
                   </div>
@@ -134,6 +134,6 @@ export default async function AdminCandidatesPage() {
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }

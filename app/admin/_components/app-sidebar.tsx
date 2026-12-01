@@ -2,11 +2,11 @@
 
 import {
   BadgeCheck,
-  Calendar,
-  ChevronUp,
+  CalendarDays,
+  ChevronDown,
   Home,
-  Inbox,
-  Search,
+  ListChecks,
+  BarChart3,
   User2,
 } from "lucide-react";
 
@@ -43,17 +43,17 @@ const items = [
   {
     title: "Elections",
     url: "/admin/elections",
-    icon: Inbox,
+    icon: ListChecks,
   },
   {
     title: "Candidates",
     url: "/admin/candidates",
-    icon: Calendar,
+    icon: CalendarDays,
   },
   {
     title: "Results",
     url: "/admin/results",
-    icon: Search,
+    icon: BarChart3,
   },
   {
     title: "Face verification",
@@ -71,7 +71,9 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Admin Dashboard</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-2 text-xs font-medium uppercase tracking-wide text-sidebar-foreground/60">
+            Administration
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
@@ -79,8 +81,10 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     className={cn(
-                      pathname === item.url &&
-                        "bg-slate-900 hover:bg-slate-900 text-white hover:text-white",
+                      (pathname === item.url ||
+                        (item.url !== "/admin" &&
+                          pathname.startsWith(`${item.url}/`))) &&
+                        "bg-sidebar-accent text-sidebar-accent-foreground",
                     )}
                   >
                     <Link href={item.url}>
@@ -100,8 +104,11 @@ export function AppSidebar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton>
-                  <User2 /> {session?.user?.name}
-                  <ChevronUp className="ml-auto" />
+                  <User2 />
+                  <span className="truncate">
+                    {session?.user?.name || "Admin"}
+                  </span>
+                  <ChevronDown className="ml-auto" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent

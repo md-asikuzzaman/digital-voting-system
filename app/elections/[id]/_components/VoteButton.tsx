@@ -78,6 +78,13 @@ export function VoteButton({
     let detecting = false;
     const videoElement = videoRef.current;
     const canvasElement = canvasRef.current;
+    if (!videoElement || !canvasElement) {
+      setCameraError("Face verification preview is unavailable.");
+      stopCamera();
+      return;
+    }
+    const video = videoElement;
+    const canvas = canvasElement;
 
     async function initializeCamera() {
       try {
@@ -99,38 +106,34 @@ export function VoteButton({
         }
 
         streamRef.current = stream;
-        if (!videoElement || !canvasElement) {
-          throw new Error("Face verification preview is unavailable.");
-        }
-
-        videoElement.srcObject = stream;
-        await videoElement.play();
+        video.srcObject = stream;
+        await video.play();
         await new Promise<void>((resolve) => {
-          if (videoElement.readyState >= 2) {
+          if (video.readyState >= 2) {
             resolve();
           } else {
-            videoElement.onloadeddata = () => resolve();
+            video.onloadeddata = () => resolve();
           }
         });
         if (!active) return;
 
         const displaySize = {
-          width: videoElement.videoWidth,
-          height: videoElement.videoHeight,
+          width: video.videoWidth,
+          height: video.videoHeight,
         };
-        api.matchDimensions(canvasElement, displaySize);
+        api.matchDimensions(canvas, displaySize);
         activeRef.current = true;
         setCameraReady(true);
 
         async function detectFrame() {
           if (!active || !activeRef.current) return;
 
-          if (videoElement.readyState >= 2 && !detecting) {
+          if (video.readyState >= 2 && !detecting) {
             detecting = true;
             try {
               const landmarker = landmarkerRef.current;
               if (landmarker && !blinkSeenRef.current) {
-                const result = analyzeLivenessFrame(landmarker, videoElement);
+                const result = analyzeLivenessFrame(landmarker, video);
                 if (result.blinked) {
                   blinkSeenRef.current = true;
                   setBlinkSeen(true);
@@ -139,7 +142,7 @@ export function VoteButton({
 
               const detections = await api
                 .detectAllFaces(
-                  videoElement,
+                  video,
                   new api.TinyFaceDetectorOptions({
                     inputSize: 416,
                     scoreThreshold: 0.3,
@@ -150,15 +153,15 @@ export function VoteButton({
               if (!active || !activeRef.current) return;
 
               const resized = api.resizeResults(detections, displaySize);
-              const context = canvasElement.getContext("2d");
+              const context = canvas.getContext("2d");
               context?.clearRect(
                 0,
                 0,
-                canvasElement.width,
-                canvasElement.height,
+                canvas.width,
+                canvas.height,
               );
-              api.draw.drawDetections(canvasElement, resized);
-              api.draw.drawFaceLandmarks(canvasElement, resized);
+              api.draw.drawDetections(canvas, resized);
+              api.draw.drawFaceLandmarks(canvas, resized);
             } catch (error) {
               console.error("Vote face detection failed:", error);
               if (active) {

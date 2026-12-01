@@ -61,24 +61,25 @@ export default async function ManageElectionPage({
         : "Candidates can be managed until voting begins.";
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      {/* Election Header */}
-      <div className="mb-8">
-        <Link href="/admin">
-          <Button variant="ghost" size="sm" className="mb-4">
-            ← Back to Dashboard
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-5">
+        <Link href="/admin/elections">
+          <Button variant="ghost" size="sm" className="mb-2 -ml-2">
+            ← Elections
           </Button>
         </Link>
         <div className="flex items-start justify-between">
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl font-bold">{election.title}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {election.title}
+              </h1>
               <StatusBadge status={status} />
             </div>
-            <p className="text-muted-foreground mb-4">
+            <p className="mt-1 text-sm text-muted-foreground">
               {election.description || "No description"}
             </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
               <div>
                 <span className="text-muted-foreground">Start: </span>
                 <span className="font-medium">
@@ -100,21 +101,18 @@ export default async function ManageElectionPage({
         </div>
       </div>
 
-      <Card className="mb-8">
+      <Card className="mb-4">
         <CardHeader>
-          <CardTitle>Election information</CardTitle>
-          <CardDescription>
-            Update the title, description, and voting dates.
-          </CardDescription>
+          <CardTitle className="text-base">Election information</CardTitle>
         </CardHeader>
         <CardContent>
           <CreateElectionForm election={election} />
         </CardContent>
       </Card>
 
-      <Card className="mb-8">
+      <Card className="mb-5">
         <CardHeader>
-          <CardTitle>Candidate Management</CardTitle>
+          <CardTitle className="text-base">Candidates</CardTitle>
           <CardDescription>{candidateManagementMessage}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -134,8 +132,8 @@ export default async function ManageElectionPage({
 
       {/* Candidates List */}
       <div>
-        <h2 className="text-2xl font-bold mb-4">
-          Candidates ({election.candidates.length})
+        <h2 className="text-base font-semibold mb-3">
+          Candidate list ({election.candidates.length})
         </h2>
         {!canManageCandidates && election.candidates.length > 0 && (
           <p className="mb-4 text-sm text-muted-foreground">
@@ -153,7 +151,7 @@ export default async function ManageElectionPage({
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {election.candidates.map((candidate) => (
               <CandidateCard
                 key={candidate.id}
@@ -165,6 +163,6 @@ export default async function ManageElectionPage({
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

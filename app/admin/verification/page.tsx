@@ -33,15 +33,14 @@ export default async function AdminVerificationPage() {
   ).length;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-emerald-700">Administration</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-            Face verification
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Voter verification
           </h1>
-          <p className="mt-2 text-muted-foreground">
-            Review voter submissions and manage approval status.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Review face submissions and set approval status.
           </p>
         </div>
         <Badge variant={awaitingReview ? "default" : "secondary"}>
@@ -51,14 +50,14 @@ export default async function AdminVerificationPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Submissions</CardTitle>
+          <CardTitle className="text-base">Submissions</CardTitle>
           <CardDescription>
             Face descriptors are not displayed in the admin interface.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {submissions.length === 0 ? (
-            <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
               No face verification submissions yet.
             </p>
           ) : (
@@ -66,7 +65,7 @@ export default async function AdminVerificationPage() {
               {submissions.map((submission) => (
                 <li
                   key={submission.id}
-                  className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium">{submission.name}</p>
@@ -101,6 +100,6 @@ export default async function AdminVerificationPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 }

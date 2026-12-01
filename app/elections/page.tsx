@@ -46,19 +46,19 @@ export default async function ElectionsPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">All Elections</h1>
-        <p className="text-muted-foreground">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">Elections</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Browse and participate in available elections.
         </p>
       </div>
 
       {elections.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-lg">
-              No elections available at the moment. Check back later!
+          <CardContent className="py-10 text-center">
+            <p className="text-sm text-muted-foreground">
+              No elections available at the moment.
             </p>
             {session.user?.role === "admin" && (
               <Link href="/admin">
@@ -68,7 +68,7 @@ export default async function ElectionsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {elections.map((election) => {
             const status = election.status;
             const hasVoted = votedElectionIds.has(election.id);
@@ -79,17 +79,17 @@ export default async function ElectionsPage() {
             return (
               <Card key={election.id} className="flex flex-col">
                 <CardHeader>
-                  <div className="flex items-start justify-between mb-2">
-                    <CardTitle className="text-xl">{election.title}</CardTitle>
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-base">{election.title}</CardTitle>
                     <StatusBadge status={status} />
                   </div>
-                  <CardDescription className="line-clamp-2">
+                  <CardDescription className="line-clamp-2 min-h-10">
                     {election.description || "No description provided"}
                   </CardDescription>
                 </CardHeader>
 
                 <CardContent className="flex-1 flex flex-col justify-between">
-                  <div className="space-y-3 mb-4">
+                  <div className="mb-4 space-y-3">
                     {isUpcoming && (
                       <CountdownTimer
                         targetDate={election.startDate}
@@ -105,41 +105,43 @@ export default async function ElectionsPage() {
                       />
                     )}
 
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">Start Date</p>
-                      <p className="font-medium">
-                        {new Date(election.startDate).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">End Date</p>
-                      <p className="font-medium">
-                        {new Date(election.endDate).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">Candidates</p>
-                      <p className="font-medium">
-                        {election.candidates.length}
-                      </p>
-                    </div>
-                    <div className="text-sm">
-                      <p className="text-muted-foreground">Total Votes</p>
-                      <p className="font-medium">{election._count.votes}</p>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Start date</p>
+                        <p className="font-medium">
+                          {new Date(election.startDate).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            },
+                          )}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">End date</p>
+                        <p className="font-medium">
+                          {new Date(election.endDate).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            },
+                          )}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Candidates</p>
+                        <p className="font-medium">
+                          {election.candidates.length}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Votes</p>
+                        <p className="font-medium">{election._count.votes}</p>
+                      </div>
                     </div>
                   </div>
 
@@ -188,6 +190,6 @@ export default async function ElectionsPage() {
           })}
         </div>
       )}
-    </div>
+    </main>
   );
 }

@@ -62,21 +62,20 @@ export default async function ElectionPage({
     voter?.faceStatus === "verified";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50">
-      <div className="container mx-auto px-4 py-8">
+    <main className="min-h-screen bg-muted/30">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <Link href={session.user?.role === "admin" ? "/admin" : "/dashboard"}>
-          <Button variant="ghost" size="sm" className="mb-6">
+          <Button variant="ghost" size="sm" className="mb-3 -ml-2">
             ← Back to Dashboard
           </Button>
         </Link>
 
-        <Card className="border-emerald-100 shadow-lg overflow-hidden mb-8 gap-0">
-          <div className="h-2 bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600" />
-          <CardContent className="p-6 md:p-8">
+        <Card className="mb-5 overflow-hidden">
+          <CardContent className="p-4 sm:p-5">
             {userHasVoted && (
-              <Card className="border-emerald-200 bg-emerald-50 shadow-sm mb-5">
-                <CardContent className="py-4">
-                  <div className="flex items-center gap-2 text-emerald-700">
+              <Card className="mb-4 border-primary/20 bg-primary/5 shadow-none">
+                <CardContent className="py-3">
+                  <div className="flex items-center gap-2 text-primary">
                     <CheckCircle2 className="h-5 w-5" />
                     <p className="font-medium">
                       You have already voted in this election
@@ -85,15 +84,15 @@ export default async function ElectionPage({
                 </CardContent>
               </Card>
             )}
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex-1">
-                <div className="flex flex-wrap items-center gap-3 mb-3">
-                  <h1 className="text-3xl md:text-4xl font-bold text-gray-950">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-semibold tracking-tight">
                     {election.title}
                   </h1>
                   <StatusBadge status={status} />
                 </div>
-                <p className="text-muted-foreground mb-5 max-w-3xl">
+                <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
                   {election.description || "No description provided"}
                 </p>
 
@@ -116,36 +115,36 @@ export default async function ElectionPage({
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+                  <div className="rounded-md bg-muted/60 p-3">
+                    <p className="text-xs text-muted-foreground">
                       Start Date
                     </p>
-                    <p className="mt-1 font-semibold text-gray-950">
+                    <p className="mt-1 font-medium">
                       {new Date(election.startDate).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  <div className="rounded-md bg-muted/60 p-3">
+                    <p className="text-xs text-muted-foreground">
                       End Date
                     </p>
-                    <p className="mt-1 font-semibold text-gray-950">
+                    <p className="mt-1 font-medium">
                       {new Date(election.endDate).toLocaleDateString()}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  <div className="rounded-md bg-muted/60 p-3">
+                    <p className="text-xs text-muted-foreground">
                       Candidates
                     </p>
-                    <p className="mt-1 font-semibold text-gray-950">
+                    <p className="mt-1 font-medium">
                       {election.candidates.length}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  <div className="rounded-md bg-muted/60 p-3">
+                    <p className="text-xs text-muted-foreground">
                       Total Votes
                     </p>
-                    <p className="mt-1 font-semibold text-gray-950">
+                    <p className="mt-1 font-medium">
                       {election._count.votes}
                     </p>
                   </div>
@@ -153,9 +152,9 @@ export default async function ElectionPage({
               </div>
 
               {!isActive && (
-                <Card className="border-amber-200 bg-amber-50 shadow-sm lg:max-w-sm">
-                  <CardContent className="py-4">
-                    <p className="text-amber-700">
+                <Card className="shadow-none lg:max-w-sm">
+                  <CardContent className="py-3">
+                    <p className="text-sm text-muted-foreground">
                       {status === "upcoming"
                         ? "This election has not started yet"
                         : "This election has ended"}
@@ -168,24 +167,24 @@ export default async function ElectionPage({
         </Card>
 
         <div>
-          <h2 className="text-2xl font-bold mb-4">
+          <h2 className="mb-3 text-base font-semibold">
             Candidates ({election.candidates.length})
           </h2>
           {election.candidates.length === 0 ? (
             <Card>
-              <CardContent className="py-12 text-center">
-                <p className="text-muted-foreground">
+              <CardContent className="py-10 text-center">
+                <p className="text-sm text-muted-foreground">
                   No candidates have been added to this election yet.
                 </p>
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {election.candidates.map((candidate) => (
                 <Card key={candidate.id} className="overflow-hidden">
                   <CardHeader className="p-0">
                     {candidate.imageUrl ? (
-                      <div className="relative w-full h-48 bg-muted">
+                      <div className="relative h-40 w-full bg-muted">
                         <Image
                           src={candidate.imageUrl}
                           alt={candidate.name}
@@ -194,8 +193,8 @@ export default async function ElectionPage({
                         />
                       </div>
                     ) : (
-                      <div className="w-full h-48 bg-muted flex items-center justify-center">
-                        <User className="h-16 w-16 text-muted-foreground" />
+                      <div className="flex h-40 w-full items-center justify-center bg-muted">
+                        <User className="size-10 text-muted-foreground" />
                       </div>
                     )}
                   </CardHeader>
@@ -239,9 +238,9 @@ export default async function ElectionPage({
           voter?.faceStatus !== "verified" &&
           isActive &&
           !userHasVoted && (
-            <Card className="mb-6 border-amber-200 bg-amber-50">
+            <Card className="mb-5 shadow-none">
               <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-amber-900">
+                <p className="text-sm text-muted-foreground">
                   Admin-approved face verification is required before voting.
                 </p>
                 <Link href="/profile">
@@ -261,6 +260,6 @@ export default async function ElectionPage({
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

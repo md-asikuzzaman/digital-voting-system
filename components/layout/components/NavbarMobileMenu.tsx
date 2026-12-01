@@ -4,7 +4,6 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import React from "react";
 import NavbarLinks from "./NavbarLinks";
-import NavbarSearch from "./NavbarSearch";
 import { DialogTitle } from "@radix-ui/react-dialog";
 import { useSheetStore } from "@/store/useSheetStore";
 
@@ -13,13 +12,20 @@ const NavbarMobileMenu = () => {
 
   return (
     <Sheet open={isOpen} onOpenChange={toggle}>
-      <SheetTrigger>
-        <Menu className="w-6 h-6 text-gray-700" />
+      <SheetTrigger asChild>
+        <button
+          type="button"
+          aria-label="Open navigation menu"
+          className="inline-flex size-9 items-center justify-center rounded-md hover:bg-muted"
+        >
+          <Menu className="size-5" />
+        </button>
       </SheetTrigger>
-      <SheetContent side="left" className="pt-10 px-5">
-        <DialogTitle>Mobile Menu</DialogTitle>
-        <div className="flex flex-col gap-6">
-          <NavbarSearch />
+      <SheetContent side="left" className="pt-10">
+        <DialogTitle className="px-4 text-left text-base font-semibold">
+          Navigation
+        </DialogTitle>
+        <div className="mt-4 px-2">
           <NavbarLinks />
         </div>
       </SheetContent>

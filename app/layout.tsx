@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import Header from "@/components/layout/Header";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
     default: "Digital Voting System",
     template: "%s - Digital Voting System",
   },
-  description: "Digital Voting System",
+  description:
+    "Secure digital elections with voter verification and transparent results.",
   keywords: "Digital Voting System, Online Voting, Secure Voting, Transparent Voting, Accessible Voting",
   robots: "index, follow",
 
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(`${process.env.NEXT_PUBLIC_SITE_URL}`),
   authors: [
     {
-      name: "Heal point",
+      name: "Digital Voting System",
       url: `${process.env.NEXT_PUBLIC_SITE_URL}`,
     },
   ],
@@ -47,10 +49,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${poppins.className}  antialiased bg-gray-100`}
+        className={`${poppins.className} antialiased`}
         suppressHydrationWarning
       >
-        <Providers>{children}</Providers>
+        <Providers>
+          <Header />
+          {children}
+        </Providers>
       </body>
     </html>
   );

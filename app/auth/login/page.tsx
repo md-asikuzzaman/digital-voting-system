@@ -4,7 +4,11 @@ import LoginForm from "../_components/LoginForm";
 export default function LoginPage() {
   return (
     <Suspense
-      fallback={<div className="text-center py-2">Login Form Loading...</div>}
+      fallback={
+        <main className="grid min-h-[calc(100vh-3.5rem)] place-items-center bg-muted/30 text-sm text-muted-foreground">
+          Loading sign in…
+        </main>
+      }
     >
       <LoginForm />
     </Suspense>

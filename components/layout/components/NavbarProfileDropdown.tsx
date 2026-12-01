@@ -3,13 +3,11 @@
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Headset, LogIn, LogOut, Settings, UserCircle2 } from "lucide-react";
+import { LogIn, LogOut, Settings, UserCircle2 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -30,7 +28,7 @@ const NavbarProfileDropdown = () => {
       <DropdownMenuTrigger asChild>
         <button
           aria-label="User menu"
-          className="rounded-full p-1 hover:bg-gray-200 cursor-pointer"
+          className="inline-flex size-9 items-center justify-center rounded-full border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           disabled={isLoading}
         >
           {session?.user?.image ? (
@@ -39,102 +37,72 @@ const NavbarProfileDropdown = () => {
               alt="profile"
               width={32}
               height={32}
-              className="rounded-full object-cover"
+              className="size-8 rounded-full object-cover"
             />
           ) : (
             <>
               {session?.user?.name ? (
-                <span className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-semibold">
+                <span className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                   {session.user.name[0].toUpperCase()}
                 </span>
               ) : (
-                <UserCircle2 className="size-7 text-green-500" />
+                <UserCircle2 className="size-5" />
               )}
             </>
           )}
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-56" align="end">
+      <DropdownMenuContent className="w-52" align="end">
         {session && (
           <>
-            <DropdownMenuGroup className="px-3 py-2 space-y-0.5">
-              <h4 className="text-sm font-semibold text-gray-800 line-clamp-1">
+            <div className="space-y-0.5 px-2 py-1.5">
+              <p className="truncate text-sm font-medium">
                 {session.user?.name || "User"}
-              </h4>
-              <h5 className="text-xs text-gray-500 truncate max-w-[200px] line-clamp-1">
+              </p>
+              <p className="max-w-[200px] truncate text-xs text-muted-foreground">
                 {session.user?.email || ""}
-              </h5>
-              {session.user?.role && (
-                <p className="text-xs text-green-600 font-medium capitalize">
-                  {session.user.role}
-                </p>
-              )}
-            </DropdownMenuGroup>
+              </p>
+            </div>
             <DropdownMenuSeparator />
           </>
         )}
 
-        <DropdownMenuLabel className="px-3 py-2">My Account</DropdownMenuLabel>
-        <DropdownMenuGroup>
-          {session ? (
-            <>
-              <DropdownMenuItem
-                className="px-3 py-2 cursor-pointer"
-                onClick={() =>
-                  router.push(
-                    session.user?.role === "admin" ? "/admin" : "/dashboard",
-                  )
-                }
-              >
-                <Settings className="size-5" />
-                Dashboard
+        {session ? (
+          <>
+            <DropdownMenuItem
+              onClick={() =>
+                router.push(
+                  session.user?.role === "admin" ? "/admin" : "/dashboard",
+                )
+              }
+            >
+              <Settings className="size-4" />
+              Dashboard
+            </DropdownMenuItem>
+            {session.user?.role === "voter" && (
+              <DropdownMenuItem onClick={() => router.push("/profile")}>
+                <UserCircle2 className="size-4" />
+                Profile
               </DropdownMenuItem>
-
-              {session.user?.role === "voter" && (
-                <DropdownMenuItem
-                  className="px-3 py-2 cursor-pointer"
-                  onClick={() => router.push("/profile")}
-                >
-                  <UserCircle2 className="size-5" />
-                  Profile & verification
-                </DropdownMenuItem>
-              )}
-
-              <DropdownMenuItem className="px-3 py-2 cursor-pointer">
-                <Headset className="size-5" />
-                Support
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                className="px-3 py-2 cursor-pointer"
-                onClick={handleLogout}
-              >
-                <LogOut className="size-5 text-red-600" />
-                <span className="text-red-600 font-medium">Logout</span>
-              </DropdownMenuItem>
-            </>
-          ) : (
-            <>
-              <DropdownMenuItem className="px-3 py-2 cursor-pointer">
-                <Headset className="size-5" />
-                Support
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                className="px-3 py-2 cursor-pointer"
-                onClick={handleLogin}
-              >
-                <LogIn className="size-5 text-green-600" />
-                <span className="text-green-600 font-medium">Login</span>
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuGroup>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleLogout}>
+              <LogOut className="size-4" />
+              Sign out
+            </DropdownMenuItem>
+          </>
+        ) : (
+          <>
+            <DropdownMenuItem onClick={handleLogin}>
+              <LogIn className="size-4" />
+              Sign in
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/auth/register")}>
+              Create account
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

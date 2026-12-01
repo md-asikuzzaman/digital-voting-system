@@ -248,7 +248,7 @@ export function FaceVerification({
 
   if (status === "verified") {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
+      <div className="flex items-center gap-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-emerald-800">
         <BadgeCheck className="h-6 w-6 shrink-0" />
         <div>
           <p className="font-semibold">Face verified</p>
@@ -261,7 +261,7 @@ export function FaceVerification({
 
   if (isSubmitted) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
         <div className="flex items-center gap-2 font-semibold text-amber-900">
           <ShieldCheck className="h-5 w-5" />
           {status === "rejected" ? "Verification not approved" : "In review"}
@@ -295,7 +295,7 @@ export function FaceVerification({
         </Button>
       ) : (
         <>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border bg-slate-950">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-md border bg-slate-950">
             <video
               ref={videoRef}
               autoPlay

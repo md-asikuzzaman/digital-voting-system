@@ -42,18 +42,19 @@ export default async function AdminElectionsPage() {
   }));
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Manage Elections</h1>
-        <p className="text-muted-foreground">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Manage elections
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Create new elections, update statuses, and manage election details.
         </p>
       </div>
 
-      {/* Create Election Section */}
-      <Card className="mb-8">
+      <Card className="mb-5">
         <CardHeader>
-          <CardTitle>Create New Election</CardTitle>
+          <CardTitle className="text-base">Create election</CardTitle>
           <CardDescription>
             New elections start as Upcoming so you can prepare the candidate
             roster before opening voting.
@@ -64,27 +65,26 @@ export default async function AdminElectionsPage() {
         </CardContent>
       </Card>
 
-      {/* Elections List */}
-      <div className="space-y-6">
-        <h2 className="text-2xl font-semibold">All Elections</h2>
+      <div className="space-y-3">
+        <h2 className="text-base font-semibold">All elections</h2>
 
         {electionsWithLiveStatus.length === 0 ? (
           <Card>
-            <CardContent className="py-12 text-center">
-              <p className="text-muted-foreground text-lg">
-                No elections created yet. Create your first election above!
+            <CardContent className="py-10 text-center">
+              <p className="text-sm text-muted-foreground">
+                No elections created yet.
               </p>
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {electionsWithLiveStatus.map((election) => {
               const status = election.effectiveStatus;
               return (
                 <Card key={election.id} className="flex flex-col">
                   <CardHeader>
-                    <div className="flex items-start justify-between mb-2">
-                      <CardTitle className="text-xl">
+                    <div className="flex items-start justify-between gap-2">
+                      <CardTitle className="text-base">
                         {election.title}
                       </CardTitle>
                       <StatusBadge status={status} />
@@ -110,7 +110,7 @@ export default async function AdminElectionsPage() {
                       </div>
                     )}
 
-                    <div className="space-y-3 mb-4">
+                    <div className="mb-4 space-y-3">
                       <div className="text-sm">
                         <p className="text-muted-foreground">Start Date</p>
                         <p className="font-medium">
@@ -118,7 +118,7 @@ export default async function AdminElectionsPage() {
                             "en-US",
                             {
                               year: "numeric",
-                              month: "long",
+                              month: "short",
                               day: "numeric",
                             },
                           )}
@@ -131,7 +131,7 @@ export default async function AdminElectionsPage() {
                             "en-US",
                             {
                               year: "numeric",
-                              month: "long",
+                              month: "short",
                               day: "numeric",
                             },
                           )}
@@ -149,13 +149,13 @@ export default async function AdminElectionsPage() {
                       </div>
                     </div>
 
-                    <div className="space-x-3 flex flex-1">
+                    <div className="flex flex-1 gap-2">
                       <Link
                         href={`/admin/elections/${election.id}`}
                         className="block flex-1"
                       >
-                        <Button variant="outline" className="w-full">
-                          Manage Candidates
+                        <Button variant="outline" size="sm" className="w-full">
+                          Manage
                         </Button>
                       </Link>
 
@@ -171,6 +171,6 @@ export default async function AdminElectionsPage() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

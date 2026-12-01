@@ -1,30 +1,23 @@
-import NavbarCartButtonWrapper from "./components/NavbarCartButtonWrapper";
 import NavbarLinks from "./components/NavbarLinks";
 import NavbarLogo from "./components/NavbarLogo";
 import NavbarMobileMenu from "./components/NavbarMobileMenu";
 import NavbarProfileDropdown from "./components/NavbarProfileDropdown";
-import NavbarSearch from "./components/NavbarSearch";
 
-const Header = async () => {
+const Header = () => {
   return (
-    <header className="sticky top-0 z-50 w-full bg-white shadow-md">
-      <nav className="flex items-center px-4 py-3 md:px-6">
-        {/* Left: Logo + Links */}
-        <div className="flex items-center md:gap-8 lg:gap-14">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
+      <nav className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6">
+        <div className="flex shrink-0 items-center">
           <NavbarLogo />
-          <div className="hidden md:block">
-            <NavbarLinks />
-          </div>
         </div>
 
-        {/* Right: Search, Cart, Profile, Mobile Menu */}
-        <div className="flex items-center gap-3 grow justify-end">
-          <div className="hidden md:block max-w-[400px] grow">
-            <NavbarSearch />
-          </div>
-          <NavbarCartButtonWrapper />
+        <div className="hidden flex-1 items-center md:flex">
+          <NavbarLinks />
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
           <NavbarProfileDropdown />
-          <div className="flex items-center md:hidden">
+          <div className="md:hidden">
             <NavbarMobileMenu />
           </div>
         </div>

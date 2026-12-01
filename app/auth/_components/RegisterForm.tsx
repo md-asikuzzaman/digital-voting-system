@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -45,43 +46,56 @@ const RegisterForm = () => {
   });
 
   function onSubmit(values: z.infer<typeof registerSchema>) {
-    try {
-      startTransition(async () => {
+    startTransition(async () => {
+      try {
         const res = await RegisterAction(values);
         if (res.success) {
+          const loginResult = await signIn("credentials", {
+            email: values.email,
+            password: values.password,
+            redirect: false,
+          });
+
+          if (loginResult?.error || !loginResult?.ok) {
+            toast.error(
+              "Your account was created, but automatic sign in failed. Please sign in.",
+            );
+            router.replace("/auth/login");
+            return;
+          }
+
           toast.success(res.message);
           form.reset();
-          router.replace("/auth/login");
+          router.replace("/dashboard");
+          router.refresh();
         } else {
           toast.error(res.message);
         }
-      });
-    } catch (error) {
-      console.log(error);
-    }
+      } catch (error) {
+        console.error("Registration failed:", error);
+        toast.error("Could not complete registration. Please try again.");
+      }
+    });
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-emerald-50 via-white to-green-50 px-4 py-10">
-      <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-8">
+    <main className="min-h-[calc(100vh-3.5rem)] bg-muted/30 px-4 py-8">
+      <div className="mx-auto flex min-h-[calc(100vh-7.5rem)] max-w-md items-center">
         <div className="w-full">
-          <div className="mx-auto w-full max-w-md rounded-3xl border border-emerald-100 bg-white/90 p-6 shadow-2xl backdrop-blur md:p-8">
+          <div className="w-full rounded-lg border bg-card p-5 shadow-sm sm:p-6">
             <div className="space-y-2">
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-emerald-700">
-                Register
-              </p>
-              <h2 className="text-2xl font-bold text-gray-950">
-                Create a new account
-              </h2>
+              <h1 className="text-xl font-semibold tracking-tight">
+                Create an account
+              </h1>
               <p className="text-sm text-muted-foreground">
-                Enter your details to register
+                Register to take part in elections.
               </p>
             </div>
 
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
-                className="mt-6 space-y-4"
+                className="mt-5 space-y-3"
               >
                 <FormField
                   control={form.control}
@@ -89,10 +103,10 @@ const RegisterForm = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <div className="relative flex items-center rounded-2xl border border-emerald-100 bg-white px-3 focus-within:ring-1 focus-within:ring-emerald-400">
+                        <div className="relative flex items-center rounded-md border bg-background px-3 focus-within:ring-1 focus-within:ring-ring">
                           <UserIcon className="h-5 w-5 text-muted-foreground" />
                           <Input
-                            placeholder="Username"
+                            placeholder="Full name"
                             type="text"
                             className="border-0 shadow-none focus-visible:ring-0"
                             {...field}
@@ -109,11 +123,11 @@ const RegisterForm = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <div className="relative flex items-center rounded-2xl border border-emerald-100 bg-white px-3 focus-within:ring-1 focus-within:ring-emerald-400">
+                        <div className="relative flex items-center rounded-md border bg-background px-3 focus-within:ring-1 focus-within:ring-ring">
                           <MailIcon className="h-5 w-5 text-muted-foreground" />
                           <Input
                             placeholder="Email"
-                            type="text"
+                            type="email"
                             className="border-0 shadow-none focus-visible:ring-0"
                             {...field}
                           />
@@ -129,7 +143,7 @@ const RegisterForm = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <div className="relative flex items-center rounded-2xl border border-emerald-100 bg-white px-3 focus-within:ring-1 focus-within:ring-emerald-400">
+                        <div className="relative flex items-center rounded-md border bg-background px-3 focus-within:ring-1 focus-within:ring-ring">
                           <LockIcon className="h-5 w-5 text-muted-foreground" />
                           <Input
                             type={showPassword ? "text" : "password"}
@@ -163,11 +177,11 @@ const RegisterForm = () => {
               </form>
             </Form>
 
-            <p className="mt-6 text-center text-sm text-muted-foreground">
+            <p className="mt-5 text-center text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link
                 href="/auth/login"
-                className="text-emerald-700 hover:underline"
+                className="font-medium text-primary hover:underline"
               >
                 Log In
               </Link>
@@ -175,7 +189,7 @@ const RegisterForm = () => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -51,106 +51,25 @@ export function CountdownTimer({
 
   const isUrgent = timeLeft.total < 24 * 60 * 60 * 1000; // Less than 24 hours
   const isCritical = timeLeft.total < 60 * 60 * 1000; // Less than 1 hour
+  const tone = isCritical
+    ? "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/20 dark:text-red-300"
+    : isUrgent
+      ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300"
+      : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-300";
 
   return (
     <div
-      className={`rounded-lg p-3 border ${
-        isCritical
-          ? "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800"
-          : isUrgent
-            ? "bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800"
-            : "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800"
-      }`}
+      className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 ${tone}`}
     >
-      <div className="flex items-center gap-2 mb-2">
-        <Clock
-          className={`h-4 w-4 ${
-            isCritical
-              ? "text-red-600 dark:text-red-400"
-              : isUrgent
-                ? "text-amber-600 dark:text-amber-400"
-                : "text-emerald-600 dark:text-emerald-400"
-          }`}
-        />
-        <p
-          className={`text-xs font-medium ${
-            isCritical
-              ? "text-red-700 dark:text-red-300"
-              : isUrgent
-                ? "text-amber-700 dark:text-amber-300"
-                : "text-emerald-700 dark:text-emerald-300"
-          }`}
-        >
-          {type === "start" ? "Starts in" : "Ends in"}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-4 gap-2">
-        {timeLeft.days > 0 && (
-          <div className="text-center">
-            <div
-              className={`text-lg font-bold ${
-                isCritical
-                  ? "text-red-700 dark:text-red-300"
-                  : isUrgent
-                    ? "text-amber-700 dark:text-amber-300"
-                    : "text-emerald-700 dark:text-emerald-300"
-              }`}
-            >
-              {timeLeft.days}
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {timeLeft.days === 1 ? "day" : "days"}
-            </div>
-          </div>
-        )}
-
-        <div className="text-center">
-          <div
-            className={`text-lg font-bold ${
-              isCritical
-                ? "text-red-700 dark:text-red-300"
-                : isUrgent
-                  ? "text-amber-700 dark:text-amber-300"
-                  : "text-emerald-700 dark:text-emerald-300"
-            }`}
-          >
-            {timeLeft.hours}
-          </div>
-          <div className="text-xs text-muted-foreground">
-            {timeLeft.hours === 1 ? "hr" : "hrs"}
-          </div>
-        </div>
-
-        <div className="text-center">
-          <div
-            className={`text-lg font-bold ${
-              isCritical
-                ? "text-red-700 dark:text-red-300"
-                : isUrgent
-                  ? "text-amber-700 dark:text-amber-300"
-                  : "text-emerald-700 dark:text-emerald-300"
-            }`}
-          >
-            {timeLeft.minutes}
-          </div>
-          <div className="text-xs text-muted-foreground">min</div>
-        </div>
-
-        <div className="text-center">
-          <div
-            className={`text-lg font-bold ${
-              isCritical
-                ? "text-red-700 dark:text-red-300"
-                : isUrgent
-                  ? "text-amber-700 dark:text-amber-300"
-                  : "text-emerald-700 dark:text-emerald-300"
-            }`}
-          >
-            {timeLeft.seconds}
-          </div>
-          <div className="text-xs text-muted-foreground">sec</div>
-        </div>
+      <p className="flex items-center gap-2 text-xs font-medium">
+        <Clock className="size-4" />
+        {type === "start" ? "Starts in" : "Ends in"}
+      </p>
+      <div className="flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums">
+        {timeLeft.days > 0 && <span>{timeLeft.days}d</span>}
+        <span>{timeLeft.hours}h</span>
+        <span>{timeLeft.minutes}m</span>
+        <span>{timeLeft.seconds}s</span>
       </div>
     </div>
   );

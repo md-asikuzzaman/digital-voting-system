@@ -47,18 +47,18 @@ export default async function AdminResultsPage() {
   });
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Election Results</h1>
-        <p className="text-muted-foreground">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">Results</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           View results and vote counts for all elections.
         </p>
       </div>
 
       {elections.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground text-lg mb-4">
+          <CardContent className="py-10 text-center">
+            <p className="mb-3 text-sm text-muted-foreground">
               No elections found.
             </p>
             <Link href="/admin/elections">
@@ -67,7 +67,7 @@ export default async function AdminResultsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-4">
           {elections.map((election) => {
             const status = election.status;
             const totalVotes = election._count.votes;
@@ -85,9 +85,9 @@ export default async function AdminResultsPage() {
             return (
               <Card key={election.id}>
                 <CardHeader>
-                  <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle className="text-2xl">
+                      <CardTitle className="text-base">
                         {election.title}
                       </CardTitle>
                       <CardDescription className="mt-1">
@@ -96,7 +96,7 @@ export default async function AdminResultsPage() {
                     </div>
                     <StatusBadge status={status} />
                   </div>
-                  <div className="flex gap-6 text-sm mt-4">
+                  <div className="mt-3 flex gap-5 text-sm">
                     <div>
                       <span className="text-muted-foreground">
                         Total Votes:
@@ -114,8 +114,8 @@ export default async function AdminResultsPage() {
 
                 <CardContent>
                   {election.candidates.length === 0 ? (
-                    <div className="text-center py-8">
-                      <p className="text-muted-foreground">
+                    <div className="py-8 text-center">
+                      <p className="text-sm text-muted-foreground">
                         No candidates registered for this election.
                       </p>
                       <Link href={`/admin/elections/${election.id}`}>
@@ -125,14 +125,14 @@ export default async function AdminResultsPage() {
                       </Link>
                     </div>
                   ) : totalVotes === 0 ? (
-                    <div className="text-center py-8">
-                      <p className="text-muted-foreground">
+                    <div className="py-8 text-center">
+                      <p className="text-sm text-muted-foreground">
                         No votes cast yet. Results will appear once voting
                         begins.
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-6">
+                    <div className="space-y-3">
                       {election.candidates.map((candidate, index) => {
                         const voteCount = candidate._count.votes;
                         const percentage =
@@ -147,18 +147,18 @@ export default async function AdminResultsPage() {
                         return (
                           <div
                             key={candidate.id}
-                            className={`p-4 rounded-lg border-2 ${
+                            className={`rounded-md border p-3 ${
                               isWinner
                                 ? "border-yellow-400 bg-yellow-50 dark:bg-yellow-950/20"
                                 : "border-transparent bg-muted/50"
                             }`}
                           >
-                            <div className="flex items-center gap-4 mb-3">
-                              <div className="text-2xl font-bold text-muted-foreground w-8">
+                            <div className="mb-3 flex items-center gap-3">
+                              <div className="w-6 text-sm font-medium text-muted-foreground">
                                 #{index + 1}
                               </div>
                               {candidate.imageUrl ? (
-                                <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+                                <div className="relative size-10 shrink-0 overflow-hidden rounded-full">
                                   <Image
                                     src={candidate.imageUrl}
                                     alt={candidate.name}
@@ -167,20 +167,20 @@ export default async function AdminResultsPage() {
                                   />
                                 </div>
                               ) : (
-                                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
-                                  <span className="text-white text-lg font-bold">
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
+                                  <span className="font-semibold">
                                     {candidate.name.charAt(0).toUpperCase()}
                                   </span>
                                 </div>
                               )}
                               <div className="flex-1">
                                 <div className="flex items-center gap-2">
-                                  <h3 className="font-semibold text-lg">
+                                  <h3 className="font-medium">
                                     {candidate.name}
                                   </h3>
                                   {isWinner && (
-                                    <Badge className="bg-yellow-500 text-white">
-                                      {isTied ? "🤝 Tied" : "🏆 Winner"}
+                                    <Badge>
+                                        {isTied ? "Tied" : "Winner"}
                                     </Badge>
                                   )}
                                 </div>
@@ -191,7 +191,7 @@ export default async function AdminResultsPage() {
                                 )}
                               </div>
                               <div className="text-right">
-                                <div className="text-2xl font-bold">
+                                <div className="text-xl font-semibold">
                                   {voteCount}
                                 </div>
                                 <div className="text-sm text-muted-foreground">
@@ -199,14 +199,14 @@ export default async function AdminResultsPage() {
                                 </div>
                               </div>
                             </div>
-                            <Progress value={percentage} className="h-2" />
+                            <Progress value={percentage} className="h-1.5" />
                           </div>
                         );
                       })}
                     </div>
                   )}
 
-                  <div className="flex gap-3 mt-6">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     <Link
                       href={`/admin/elections/${election.id}`}
                       className="flex-1"
@@ -227,6 +227,6 @@ export default async function AdminResultsPage() {
           })}
         </div>
       )}
-    </div>
+    </main>
   );
 }

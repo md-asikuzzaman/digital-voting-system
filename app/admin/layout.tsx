@@ -13,8 +13,8 @@ export default async function Layout(props: LayoutProps<"/admin">) {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <main className="w-full p-4">
-        <div className="bg-white shadow-md rounded-lg mb-4 inline-block">
+      <main className="min-h-[calc(100vh-3.5rem)] w-full bg-muted/30 p-3 sm:p-5">
+        <div className="mb-3 inline-flex rounded-md border bg-background">
           <SidebarTrigger />
         </div>
         {props.children}
