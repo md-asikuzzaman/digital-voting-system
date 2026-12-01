@@ -269,7 +269,7 @@ export function FaceVerification({
         </div>
         <p className="mt-1 text-sm text-amber-800">
           {status === "rejected"
-            ? "An administrator reviewed your submission. Contact an administrator for assistance; a new face submission is not available."
+            ? "An administrator reviewed your submission. Contact an administrator for assistance, a new face submission is not available."
             : "Your face scan was submitted. An administrator will review it."}
         </p>
       </div>
@@ -291,7 +291,7 @@ export function FaceVerification({
         </Button>
       ) : (
         <>
-          <div className="relative aspect-video max-w-xl overflow-hidden rounded-md border bg-slate-950">
+          <div className="relative aspect-[4/3] max-w-xl overflow-hidden rounded-md border bg-slate-950">
             <video
               ref={videoRef}
               autoPlay
