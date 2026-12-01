@@ -6,9 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { createElection } from "@/app/actions/election";
+import { createElection, updateElection } from "@/app/actions/election";
 
-export function CreateElectionForm() {
+type ElectionFormValues = {
+  id: string;
+  title: string;
+  description: string | null;
+  startDate: Date;
+  endDate: Date;
+};
+
+function toLocalDateTimeValue(value: Date) {
+  const date = new Date(value);
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+}
+
+export function CreateElectionForm({
+  election,
+}: {
+  election?: ElectionFormValues;
+}) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -23,16 +41,21 @@ export function CreateElectionForm() {
     const formData = new FormData(e.currentTarget);
 
     try {
-      const result = await createElection({
+      const values = {
         title: formData.get("title") as string,
         description: formData.get("description") as string,
         startDate: toUTCISOString(formData.get("startDate") as string),
         endDate: toUTCISOString(formData.get("endDate") as string),
-      });
+      };
+      const result = election
+        ? await updateElection(election.id, values)
+        : await createElection(values);
 
       if (result.success) {
         toast.success(result.message);
-        (e.target as HTMLFormElement).reset();
+        if (!election) {
+          (e.target as HTMLFormElement).reset();
+        }
         router.refresh();
       } else {
         toast.error(result.error);
@@ -46,7 +69,7 @@ export function CreateElectionForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="title">Election Title *</Label>
@@ -54,6 +77,7 @@ export function CreateElectionForm() {
             id="title"
             name="title"
             placeholder="e.g., Student Council Election 2024"
+            defaultValue={election?.title}
             required
             minLength={3}
             disabled={isLoading}
@@ -66,6 +90,7 @@ export function CreateElectionForm() {
             id="description"
             name="description"
             placeholder="Brief description of the election"
+            defaultValue={election?.description ?? ""}
             disabled={isLoading}
           />
         </div>
@@ -78,6 +103,9 @@ export function CreateElectionForm() {
             id="startDate"
             name="startDate"
             type="datetime-local"
+            defaultValue={
+              election ? toLocalDateTimeValue(election.startDate) : undefined
+            }
             required
             disabled={isLoading}
           />
@@ -89,6 +117,9 @@ export function CreateElectionForm() {
             id="endDate"
             name="endDate"
             type="datetime-local"
+            defaultValue={
+              election ? toLocalDateTimeValue(election.endDate) : undefined
+            }
             required
             disabled={isLoading}
           />
@@ -96,7 +127,13 @@ export function CreateElectionForm() {
       </div>
 
       <Button type="submit" disabled={isLoading}>
-        {isLoading ? "Creating..." : "Create Election"}
+        {isLoading
+          ? election
+            ? "Saving..."
+            : "Creating..."
+          : election
+            ? "Save Changes"
+            : "Create Election"}
       </Button>
     </form>
   );

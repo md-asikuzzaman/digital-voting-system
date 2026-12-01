@@ -13,7 +13,6 @@ import Link from "next/link";
 import { Trophy, User } from "lucide-react";
 import Image from "next/image";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { getElectionStatus } from "@/lib/election";
 
 export default async function ResultsPage({
   params,
@@ -27,7 +26,7 @@ export default async function ResultsPage({
     where: { id },
     include: {
       candidates: {
-        orderBy: { votesCount: "desc" },
+        include: { _count: { select: { votes: true } } },
       },
       _count: {
         select: { votes: true },
@@ -39,14 +38,20 @@ export default async function ResultsPage({
     notFound();
   }
 
+  const candidates = election.candidates
+    .map((candidate) => ({
+      ...candidate,
+      votesCount: candidate._count.votes,
+    }))
+    .sort((a, b) => b.votesCount - a.votesCount);
   const totalVotes = election._count.votes;
-  const status = getElectionStatus(election.startDate, election.endDate);
+  const status = election.status;
 
   // Find the highest vote count
-  const highestVoteCount = election.candidates[0]?.votesCount || 0;
+  const highestVoteCount = candidates[0]?.votesCount || 0;
 
   // Find all candidates with the highest vote count (for tie detection)
-  const winners = election.candidates.filter(
+  const winners = candidates.filter(
     (c) => c.votesCount === highestVoteCount && highestVoteCount > 0,
   );
 
@@ -163,7 +168,7 @@ export default async function ResultsPage({
         {/* All Results */}
         <div>
           <h2 className="text-2xl font-bold mb-4">All Candidates</h2>
-          {election.candidates.length === 0 ? (
+          {candidates.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
                 <p className="text-muted-foreground">
@@ -173,7 +178,7 @@ export default async function ResultsPage({
             </Card>
           ) : (
             <div className="space-y-4">
-              {election.candidates.map((candidate) => {
+              {candidates.map((candidate) => {
                 const percentage =
                   totalVotes > 0
                     ? Math.round((candidate.votesCount / totalVotes) * 100)

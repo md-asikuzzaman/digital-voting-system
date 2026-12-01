@@ -1,6 +1,3 @@
-// Prisma schema for a Digital Voting System using MongoDB
-// After editing: run `prisma db push` to sync with your MongoDB database
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,92 +7,101 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Roles for users
 enum Role {
   voter
   admin
 }
 
-// Status of an election
 enum ElectionStatus {
   upcoming
   active
   finished
 }
 
+enum FaceVerificationStatus {
+  pending
+  verified
+  rejected
+}
+
 model User {
-  id                  String               @id @default(auto()) @map("_id") @db.ObjectId
-  name                String
-  email               String               @unique
-  password            String               // hashed password
-  role                Role                 @default(voter)
-  votes               Vote[]               @relation("VoterVotes")
-  voteVerifications   VoteVerification[]   @relation("VoterVerifications")
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(voter)
+
+  faceStatus  FaceVerificationStatus @default(pending)
+  faceProfile FaceProfile?
+  votes       Vote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("users")
 }
 
+model FaceProfile {
+  id         String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String  @unique @db.ObjectId
+  descriptor Float[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("face_profiles")
+}
+
 model Election {
-  id              String              @id @default(auto()) @map("_id") @db.ObjectId
-  title           String
-  description     String?
-  startDate       DateTime
-  endDate         DateTime
-  status          ElectionStatus      @default(upcoming)
-  candidates      Candidate[]         @relation("ElectionCandidates")
-  votes           Vote[]              @relation("ElectionVotes")
-  verifications   VoteVerification[]  @relation("ElectionVerifications")
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  status      ElectionStatus @default(upcoming)
+
+  candidates Candidate[]
+  votes      Vote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("elections")
 }
 
 model Candidate {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
   name        String
   description String?
   imageUrl    String?
-  election    Election @relation(fields: [electionId], references: [id], name: "ElectionCandidates")
-  electionId  String   @db.ObjectId
-  votes       Vote[]   @relation("CandidateVotes")
-  votesCount  Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  electionId String   @db.ObjectId
+  election   Election @relation(fields: [electionId], references: [id])
+
+  votes Vote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("candidates")
 }
 
 model Vote {
-  id          String    @id @default(auto()) @map("_id") @db.ObjectId
-  voter       User      @relation(fields: [voterId], references: [id], name: "VoterVotes")
-  voterId     String    @db.ObjectId
-  candidate   Candidate @relation(fields: [candidateId], references: [id], name: "CandidateVotes")
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  voterId String @db.ObjectId
+  voter   User   @relation(fields: [voterId], references: [id])
+
   candidateId String    @db.ObjectId
-  election    Election  @relation(fields: [electionId], references: [id], name: "ElectionVotes")
-  electionId  String    @db.ObjectId
-  createdAt   DateTime  @default(now())
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
 
-  // Ensure a voter can only vote once per election
-  @@unique([voterId, electionId], map: "unique_voter_election")
-  @@map("votes")
-}
+  electionId String   @db.ObjectId
+  election   Election @relation(fields: [electionId], references: [id])
 
-model VoteVerification {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  voter     User     @relation(fields: [voterId], references: [id], name: "VoterVerifications", onDelete: Cascade)
-  voterId   String   @db.ObjectId
-  election  Election @relation(fields: [electionId], references: [id], name: "ElectionVerifications", onDelete: Cascade)
-  electionId String  @db.ObjectId
-  code      String
-  used      Boolean  @default(false)
-  expiresAt DateTime
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  // Ensure one active verification per voter per election
-  @@unique([voterId, electionId, used], map: "unique_active_verification")
-  @@map("vote_verifications")
+  @@unique([voterId, electionId])
+  @@map("votes")
 }

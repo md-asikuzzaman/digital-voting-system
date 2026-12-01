@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { hasUserVoted } from "@/app/actions/vote";
-import { getElectionStatus } from "@/lib/election";
 import { VoteButton } from "./_components/VoteButton";
 import { User, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
@@ -35,7 +34,7 @@ export default async function ElectionPage({
     where: { id },
     include: {
       candidates: {
-        orderBy: { votesCount: "desc" },
+        include: { _count: { select: { votes: true } } },
       },
       _count: {
         select: { votes: true },
@@ -47,10 +46,20 @@ export default async function ElectionPage({
     notFound();
   }
 
-  const status = getElectionStatus(election.startDate, election.endDate);
+  const status = election.status;
   const userHasVoted = await hasUserVoted(election.id);
   const isActive = status === "active";
-  const canVote = isActive && !userHasVoted && session.user?.role === "voter";
+  const voter = session.user?.role === "voter"
+    ? await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { faceStatus: true },
+      })
+    : null;
+  const canVote =
+    isActive &&
+    !userHasVoted &&
+    session.user?.role === "voter" &&
+    voter?.faceStatus === "verified";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50">
@@ -201,7 +210,7 @@ export default async function ElectionPage({
                     )}
                     {status === "finished" && (
                       <div className="mb-3 inline-flex rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                        {candidate.votesCount} votes
+                        {candidate._count.votes} votes
                       </div>
                     )}
                     {canVote ? (
@@ -225,6 +234,24 @@ export default async function ElectionPage({
             </div>
           )}
         </div>
+
+        {session.user?.role === "voter" &&
+          voter?.faceStatus !== "verified" &&
+          isActive &&
+          !userHasVoted && (
+            <Card className="mb-6 border-amber-200 bg-amber-50">
+              <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-amber-900">
+                  Admin-approved face verification is required before voting.
+                </p>
+                <Link href="/profile">
+                  <Button variant="outline" size="sm">
+                    Go to profile
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          )}
 
         {status === "finished" && (
           <div className="mt-8 text-center">

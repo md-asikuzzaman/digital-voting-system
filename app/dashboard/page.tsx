@@ -11,8 +11,14 @@ import {
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { hasUserVoted } from "@/app/actions/vote";
-import { getElectionStatus } from "@/lib/election";
-import { LogOut, Calendar, Users, BarChart3, CheckCircle } from "lucide-react";
+import {
+  BadgeCheck,
+  BarChart3,
+  Calendar,
+  CheckCircle,
+  LogOut,
+  Users,
+} from "lucide-react";
 import { CountdownTimer } from "@/components/shared/CountdownTimer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
@@ -42,6 +48,7 @@ export default async function VoterDashboard() {
       name: true,
       email: true,
       createdAt: true,
+      faceStatus: true,
       votes: {
         orderBy: {
           createdAt: "desc",
@@ -59,7 +66,7 @@ export default async function VoterDashboard() {
   const liveElections = elections
     .map((election) => ({
       ...election,
-      effectiveStatus: getElectionStatus(election.startDate, election.endDate),
+      effectiveStatus: election.status,
     }))
     .filter((election) => election.effectiveStatus !== "finished");
 
@@ -211,6 +218,33 @@ export default async function VoterDashboard() {
                 </div>
               </div>
 
+              <div className="flex flex-col gap-3 rounded-xl border border-emerald-100 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-gray-950">
+                    Face verification
+                  </p>
+                  <p className="mt-1 flex items-center gap-1 text-sm text-gray-600">
+                    {voterProfile?.faceStatus === "verified" ? (
+                      <>
+                        <BadgeCheck className="h-4 w-4 text-emerald-600" />
+                        <span className="font-medium text-emerald-700">
+                          Verified
+                        </span>
+                      </>
+                    ) : (
+                      <span className="capitalize">
+                        {voterProfile?.faceStatus || "pending"}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <Link href="/profile">
+                  <Button variant="outline" size="sm">
+                    View profile
+                  </Button>
+                </Link>
+              </div>
+
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -287,10 +321,7 @@ export default async function VoterDashboard() {
               ) : (
                 <div className="space-y-3">
                   {votingHistory.slice(0, 5).map((vote) => {
-                    const liveStatus = getElectionStatus(
-                      vote.election.startDate,
-                      vote.election.endDate,
-                    );
+                    const liveStatus = vote.election.status;
 
                     return (
                       <div

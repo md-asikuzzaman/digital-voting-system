@@ -8,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getElectionStatus } from "@/lib/election";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -36,10 +35,10 @@ export default async function AdminElectionsPage() {
     },
   });
 
-  // derive live status for each election (do not rely on stored `status` field)
+  // Use the administrator-managed status as the source of truth.
   const electionsWithLiveStatus = elections.map((election) => ({
     ...election,
-    effectiveStatus: getElectionStatus(election.startDate, election.endDate),
+    effectiveStatus: election.status,
   }));
 
   return (

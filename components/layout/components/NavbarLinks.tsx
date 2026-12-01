@@ -31,7 +31,11 @@ const NavbarLinks = () => {
     }
 
     // Voter links
-    return [...baseLinks, { title: "Dashboard", href: "/dashboard" }];
+    return [
+      ...baseLinks,
+      { title: "Dashboard", href: "/dashboard" },
+      { title: "Profile", href: "/profile" },
+    ];
   };
 
   const navLinks = getNavLinks();

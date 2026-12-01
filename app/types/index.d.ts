@@ -14,8 +14,8 @@ type CandidateType = {
   id: string;
   name: string;
   description?: string;
+  imageUrl?: string;
   electionId: string;
-  votesCount: number;
   createdAt: Date;
   updatedAt: Date;
 };

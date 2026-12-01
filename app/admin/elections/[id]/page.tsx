@@ -13,7 +13,7 @@ import Link from "next/link";
 import { AddCandidateForm } from "./_components/AddCandidateForm";
 import { CandidateCard } from "./_components/CandidateCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { getElectionStatus } from "@/lib/election";
+import { CreateElectionForm } from "../../_components/CreateElectionForm";
 
 export default async function ManageElectionPage({
   params,
@@ -50,7 +50,7 @@ export default async function ManageElectionPage({
     notFound();
   }
 
-  const status = getElectionStatus(election.startDate, election.endDate);
+  const status = election.status;
   const canManageCandidates = status === "upcoming";
 
   return (
@@ -71,7 +71,7 @@ export default async function ManageElectionPage({
             <p className="text-muted-foreground mb-4">
               {election.description || "No description"}
             </p>
-            <div className="flex gap-6 text-sm">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <div>
                 <span className="text-muted-foreground">Start: </span>
                 <span className="font-medium">
@@ -92,6 +92,18 @@ export default async function ManageElectionPage({
           </div>
         </div>
       </div>
+
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle>Election information</CardTitle>
+          <CardDescription>
+            Update the title, description, and voting dates.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CreateElectionForm election={election} />
+        </CardContent>
+      </Card>
 
       {/* Add Candidate Form */}
       {canManageCandidates ? (

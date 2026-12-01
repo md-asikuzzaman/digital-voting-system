@@ -1,33 +1,61 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
 const voteSchema = z.object({
-  voterId: z.string().min(1),
   candidateId: z.string().min(1),
   electionId: z.string().min(1),
 });
 
-// Voting endpoint: ensures one vote per voter per election
 export async function POST(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id || session.user.role !== "voter") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await req.json();
     const parsed = voteSchema.safeParse(body);
     if (!parsed.success)
       return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
-    const { voterId, candidateId, electionId } = parsed.data;
+    const { candidateId, electionId } = parsed.data;
 
-    // Check election exists and is active
-    const election = await prisma.election.findUnique({
-      where: { id: electionId },
-    });
-    if (!election)
+    const [election, voter, candidate] = await Promise.all([
+      prisma.election.findUnique({
+        where: { id: electionId },
+        select: { status: true },
+      }),
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, faceStatus: true },
+      }),
+      prisma.candidate.findUnique({
+        where: { id: candidateId },
+        select: { electionId: true },
+      }),
+    ]);
+
+    if (!election) {
+      return NextResponse.json({ error: "Election not found" }, { status: 404 });
+    }
+    if (
+      !voter ||
+      voter.role !== "voter" ||
+      voter.faceStatus !== "verified"
+    ) {
       return NextResponse.json(
-        { error: "Election not found" },
-        { status: 404 },
+        { error: "Admin-approved face verification is required" },
+        { status: 403 },
       );
-
+    }
+    if (!candidate || candidate.electionId !== electionId) {
+      return NextResponse.json(
+        { error: "Invalid candidate for this election" },
+        { status: 400 },
+      );
+    }
     if (election.status !== "active") {
       return NextResponse.json(
         { error: "Election is not active" },
@@ -35,26 +63,25 @@ export async function POST(req: Request) {
       );
     }
 
-    // Check voter hasn't voted in this election
-    const existing = await prisma.vote.findUnique({
-      where: { voterId_electionId: { voterId, electionId } },
-    });
-    if (existing)
-      return NextResponse.json({ error: "Already voted" }, { status: 409 });
-
-    // Create vote and increment candidate votesCount atomically
     const vote = await prisma.vote.create({
-      data: { voterId, candidateId, electionId },
-    });
-
-    await prisma.candidate.update({
-      where: { id: candidateId },
-      data: { votesCount: { increment: 1 } },
+      data: {
+        voterId: session.user.id,
+        candidateId,
+        electionId,
+      },
     });
 
     return NextResponse.json({ vote }, { status: 201 });
   } catch (err) {
     console.error(err);
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      err.code === "P2002"
+    ) {
+      return NextResponse.json({ error: "Already voted" }, { status: 409 });
+    }
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

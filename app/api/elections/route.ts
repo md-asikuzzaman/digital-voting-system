@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { parseElectionDateTime } from "@/lib/date";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { z } from "zod";
-import jwt from "jsonwebtoken";
 
 const electionSchema = z.object({
-  title: z.string().min(1),
+  title: z.string().trim().min(3),
   description: z.string().optional(),
   startDate: z
     .string()
@@ -33,20 +33,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    // Authorization: only admins can create elections
-    const authHeader = req.headers.get("authorization");
-    if (!authHeader)
+    const session = await auth();
+    if (!session?.user || session.user.role !== "admin") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const token = authHeader.split(" ")[1];
-    try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET || "secret") as {
-        id: string;
-        role: string;
-      };
-      if (payload.role !== "admin")
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    } catch {
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
     const body = await req.json();
@@ -85,7 +74,12 @@ export async function POST(req: Request) {
         description,
         startDate: startParsed,
         endDate: endParsed,
-        status: "upcoming",
+        status:
+          new Date() < startParsed
+            ? "upcoming"
+            : new Date() > endParsed
+              ? "finished"
+              : "active",
       },
       include: { candidates: true },
     });

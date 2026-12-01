@@ -14,7 +14,6 @@ import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
 import Image from "next/image";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { getElectionStatus } from "@/lib/election";
 
 export default async function AdminResultsPage() {
   const session = await auth();
@@ -70,10 +69,7 @@ export default async function AdminResultsPage() {
       ) : (
         <div className="space-y-8">
           {elections.map((election) => {
-            const status = getElectionStatus(
-              election.startDate,
-              election.endDate,
-            );
+            const status = election.status;
             const totalVotes = election._count.votes;
 
             // Find the highest vote count

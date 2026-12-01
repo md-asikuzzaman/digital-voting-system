@@ -8,8 +8,8 @@ import { z } from "zod";
 
 // Validation schema for election creation
 const electionSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters"),
-  description: z.string().optional(),
+  title: z.string().trim().min(3, "Title must be at least 3 characters"),
+  description: z.string().trim().max(2000).optional(),
   startDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
     message: "Invalid start date",
   }),
@@ -17,6 +17,7 @@ const electionSchema = z.object({
     message: "Invalid end date",
   }),
 });
+const electionStatusSchema = z.enum(["upcoming", "active", "finished"]);
 
 /**
  * Server action to create a new election (admin only)
@@ -43,7 +44,7 @@ export async function createElection(formData: {
     if (!validation.success) {
       return {
         success: false,
-        error: validation.error.errors[0].message,
+        error: validation.error.issues[0].message,
       };
     }
 
@@ -92,6 +93,7 @@ export async function createElection(formData: {
 
     // Revalidate admin and public pages
     revalidatePath("/admin");
+    revalidatePath("/admin/elections");
     revalidatePath("/");
 
     return {
@@ -105,6 +107,77 @@ export async function createElection(formData: {
       success: false,
       error: "Failed to create election. Please try again.",
     };
+  }
+}
+
+export async function updateElection(
+  electionId: string,
+  formData: {
+    title: string;
+    description?: string;
+    startDate: string;
+    endDate: string;
+  },
+) {
+  try {
+    const session = await auth();
+    if (!session || session.user?.role !== "admin") {
+      return { success: false, error: "Unauthorized" };
+    }
+    if (!electionId) {
+      return { success: false, error: "Election ID is required" };
+    }
+
+    const validation = electionSchema.safeParse(formData);
+    if (!validation.success) {
+      return { success: false, error: validation.error.issues[0].message };
+    }
+
+    const { title, description, startDate, endDate } = validation.data;
+    let start: Date;
+    let end: Date;
+    try {
+      start = parseElectionDateTime(startDate, "Start date");
+      end = parseElectionDateTime(endDate, "End date");
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Invalid election dates",
+      };
+    }
+    if (end <= start) {
+      return { success: false, error: "End date must be after start date" };
+    }
+
+    const election = await prisma.election.findUnique({
+      where: { id: electionId },
+      select: { id: true },
+    });
+    if (!election) {
+      return { success: false, error: "Election not found" };
+    }
+
+    await prisma.election.update({
+      where: { id: electionId },
+      data: {
+        title,
+        description: description || "",
+        startDate: start,
+        endDate: end,
+      },
+    });
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/elections");
+    revalidatePath(`/admin/elections/${electionId}`);
+    revalidatePath("/elections");
+    revalidatePath(`/elections/${electionId}`);
+    revalidatePath("/");
+
+    return { success: true, message: "Election updated successfully" };
+  } catch (error) {
+    console.error("Error updating election:", error);
+    return { success: false, error: "Failed to update election" };
   }
 }
 
@@ -122,18 +195,26 @@ export async function updateElectionStatus(
       return { success: false, error: "Unauthorized" };
     }
 
+    const statusResult = electionStatusSchema.safeParse(status);
+    if (!statusResult.success || !electionId) {
+      return { success: false, error: "Invalid election status update" };
+    }
+
     await prisma.election.update({
       where: { id: electionId },
-      data: { status },
+      data: { status: statusResult.data },
     });
 
     revalidatePath("/admin");
+    revalidatePath("/admin/elections");
+    revalidatePath("/admin/results");
     revalidatePath("/");
     revalidatePath(`/elections/${electionId}`);
+    revalidatePath(`/results/${electionId}`);
 
     return {
       success: true,
-      message: `Election status updated to ${status}`,
+      message: `Election status updated to ${statusResult.data}`,
     };
   } catch (error) {
     console.error("Error updating election status:", error);
@@ -160,7 +241,11 @@ export async function deleteElection(electionId: string) {
     ]);
 
     revalidatePath("/admin");
+    revalidatePath("/admin/elections");
+    revalidatePath("/admin/results");
     revalidatePath("/");
+    revalidatePath(`/elections/${electionId}`);
+    revalidatePath(`/results/${electionId}`);
 
     return { success: true, message: "Election deleted successfully" };
   } catch (error) {

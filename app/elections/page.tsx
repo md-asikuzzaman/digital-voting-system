@@ -1,5 +1,4 @@
 import { auth } from "@/lib/auth";
-import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import {
@@ -71,10 +70,7 @@ export default async function ElectionsPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {elections.map((election) => {
-            const status = getElectionStatus(
-              election.startDate,
-              election.endDate,
-            );
+            const status = election.status;
             const hasVoted = votedElectionIds.has(election.id);
             const isActive = status === "active";
             const isUpcoming = status === "upcoming";

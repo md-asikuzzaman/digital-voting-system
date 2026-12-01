@@ -1,6 +1,14 @@
 "use client";
 
-import { Calendar, ChevronUp, Home, Inbox, Search, User2 } from "lucide-react";
+import {
+  BadgeCheck,
+  Calendar,
+  ChevronUp,
+  Home,
+  Inbox,
+  Search,
+  User2,
+} from "lucide-react";
 
 import {
   Sidebar,
@@ -46,6 +54,11 @@ const items = [
     title: "Results",
     url: "/admin/results",
     icon: Search,
+  },
+  {
+    title: "Face verification",
+    url: "/admin/verification",
+    icon: BadgeCheck,
   },
 ];
 

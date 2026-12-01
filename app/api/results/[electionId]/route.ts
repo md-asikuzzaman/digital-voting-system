@@ -10,7 +10,12 @@ export async function GET(
 
     const election = await prisma.election.findUnique({
       where: { id: electionId },
-      include: { candidates: true },
+      include: {
+        candidates: {
+          include: { _count: { select: { votes: true } } },
+        },
+        _count: { select: { votes: true } },
+      },
     });
 
     if (!election)
@@ -27,18 +32,15 @@ export async function GET(
     }
 
     // Prepare result summary
-    const totalVotes = election.candidates.reduce(
-      (acc, c) => acc + c.votesCount,
-      0,
-    );
+    const totalVotes = election._count.votes;
     const results = election.candidates.map((c) => ({
       id: c.id,
       name: c.name,
       description: c.description,
-      votes: c.votesCount,
+      votes: c._count.votes,
       percent:
         totalVotes > 0
-          ? Math.round((c.votesCount / totalVotes) * 10000) / 100
+          ? Math.round((c._count.votes / totalVotes) * 10000) / 100
           : 0,
     }));
 

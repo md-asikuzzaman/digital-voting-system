@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -18,17 +17,14 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { FcGoogle } from "react-icons/fc";
 import z from "zod";
 import SubmitButton from "./SubmitButton";
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, setIsPending] = useState<boolean>(false);
-  // const router = useRouter();
-
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = searchParams.get("callbackUrl");
 
   const togglePasswordVisibility = () => {
     setShowPassword((prev) => !prev);
@@ -67,8 +63,13 @@ const LoginForm = () => {
         // Redirect based on role
         if (session?.user?.role === "admin") {
           window.location.href = "/admin";
+        } else if (callbackUrl) {
+          const target = new URL(callbackUrl, window.location.origin);
+          window.location.href =
+            target.origin === window.location.origin
+              ? `${target.pathname}${target.search}${target.hash}`
+              : "/";
         } else {
-          // Voter or default: redirect to home
           window.location.href = "/";
         }
       } else {
@@ -83,12 +84,8 @@ const LoginForm = () => {
     }
   }
 
-  const handleGoogleLogin = () => {
-    signIn("google", { callbackUrl });
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50 px-4 py-10">
+    <div className="min-h-screen bg-linear-to-br from-emerald-50 via-white to-green-50 px-4 py-10">
       <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-8">
         <div className="w-full">
           <div className="mx-auto w-full max-w-md rounded-3xl border border-emerald-100 bg-white/90 p-6 shadow-2xl backdrop-blur md:p-8">
@@ -168,25 +165,6 @@ const LoginForm = () => {
                 />
               </form>
             </Form>
-
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-emerald-100" />
-              </div>
-              <div className="relative flex justify-center text-sm uppercase text-muted-foreground">
-                <span className="bg-white px-3">or</span>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              className="w-full justify-center gap-2 rounded-2xl border-emerald-200"
-              onClick={handleGoogleLogin}
-              type="button"
-            >
-              <FcGoogle size={18} />
-              Login with Google
-            </Button>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}

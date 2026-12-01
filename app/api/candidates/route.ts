@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
@@ -11,6 +13,11 @@ const candidateSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const session = await auth();
+    if (!session?.user || session.user.role !== "admin") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await req.json();
     const parsed = candidateSchema.safeParse(body);
     if (!parsed.success)
@@ -27,6 +34,16 @@ export async function POST(req: Request) {
         { error: "Election not found" },
         { status: 404 },
       );
+
+    if (
+      election.status !== "upcoming" ||
+      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
+    ) {
+      return NextResponse.json(
+        { error: "Candidates can only be added before the election starts" },
+        { status: 400 },
+      );
+    }
 
     const candidate = await prisma.candidate.create({
       data: {

@@ -26,7 +26,6 @@ interface CandidateCardProps {
     name: string;
     description: string | null;
     imageUrl: string | null;
-    votesCount: number;
   };
   voteCount: number;
   canManage?: boolean;

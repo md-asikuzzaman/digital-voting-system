@@ -59,6 +59,7 @@ export async function createCandidate(formData: {
     }
 
     if (
+      election.status !== "upcoming" ||
       getElectionStatus(election.startDate, election.endDate) !== "upcoming"
     ) {
       return {
@@ -128,6 +129,7 @@ export async function updateCandidate(
 
     if (
       !election ||
+      election.status !== "upcoming" ||
       getElectionStatus(election.startDate, election.endDate) !== "upcoming"
     ) {
       return {
@@ -183,6 +185,7 @@ export async function deleteCandidate(candidateId: string) {
 
     if (
       !election ||
+      election.status !== "upcoming" ||
       getElectionStatus(election.startDate, election.endDate) !== "upcoming"
     ) {
       return {

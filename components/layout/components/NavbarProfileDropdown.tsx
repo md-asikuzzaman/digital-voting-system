@@ -91,6 +91,16 @@ const NavbarProfileDropdown = () => {
                 Dashboard
               </DropdownMenuItem>
 
+              {session.user?.role === "voter" && (
+                <DropdownMenuItem
+                  className="px-3 py-2 cursor-pointer"
+                  onClick={() => router.push("/profile")}
+                >
+                  <UserCircle2 className="size-5" />
+                  Profile & verification
+                </DropdownMenuItem>
+              )}
+
               <DropdownMenuItem className="px-3 py-2 cursor-pointer">
                 <Headset className="size-5" />
                 Support

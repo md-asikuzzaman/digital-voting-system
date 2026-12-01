@@ -1,7 +1,6 @@
 "use client";
 
 import { RegisterAction } from "@/app/actions/register";
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -20,22 +19,17 @@ import {
   UserIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { FcGoogle } from "react-icons/fc";
 import z from "zod";
 import SubmitButton from "./SubmitButton";
-import { signIn } from "next-auth/react";
 
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
-
-  const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   const togglePasswordVisibility = () => {
     setShowPassword((prev) => !prev);
@@ -67,12 +61,8 @@ const RegisterForm = () => {
     }
   }
 
-  const handleGoogleRegister = () => {
-    signIn("google", { callbackUrl });
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50 px-4 py-10">
+    <div className="min-h-screen bg-linear-to-br from-emerald-50 via-white to-green-50 px-4 py-10">
       <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-8">
         <div className="w-full">
           <div className="mx-auto w-full max-w-md rounded-3xl border border-emerald-100 bg-white/90 p-6 shadow-2xl backdrop-blur md:p-8">
@@ -172,25 +162,6 @@ const RegisterForm = () => {
                 />
               </form>
             </Form>
-
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-emerald-100" />
-              </div>
-              <div className="relative flex justify-center text-sm uppercase text-muted-foreground">
-                <span className="bg-white px-3">or</span>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              className="w-full justify-center gap-2 rounded-2xl border-emerald-200"
-              onClick={handleGoogleRegister}
-              type="button"
-            >
-              <FcGoogle size={18} />
-              Sign up with Google
-            </Button>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Already have an account?{" "}

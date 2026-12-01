@@ -170,13 +170,19 @@ After seeding, you can login with:
    - Your dashboard shows all active and upcoming elections
    - Click on an election to view candidates
 
-4. **Cast Your Vote**
+4. **Verify Your Face**
+   - Open your profile from the navigation or dashboard
+   - Submit one face scan and wait for an administrator to review it
+   - An approved submission displays a Verified badge
+
+5. **Cast Your Vote**
+   - Face verification must be approved before voting
    - Click "Vote Now" on an active election
    - Review candidates and their information
    - Click "Vote for this Candidate"
    - Confirm your choice
 
-5. **View Results**
+6. **View Results**
    - Results are available after an election ends
    - Click "View Results" to see vote counts and percentages
 
@@ -208,16 +214,23 @@ After seeding, you can login with:
    - Change status: Upcoming → Active → Finished
    - Or delete the election (⚠️ this removes all votes)
 
-5. **View Results**
+5. **Edit Election Information**
+   - Open an election's management page
+   - Update its title, description, or voting dates
+
+6. **Review Face Verification**
+   - Open Face verification in the admin sidebar
+   - Approve, reject, or return a submission to pending
+
+7. **View Results**
    - Click "View Results" on any election
    - See vote counts, percentages, and winner
 
 ## 🔒 Security Features
 
 - **Password Hashing**: bcrypt with salt rounds
-- **JWT Authentication**: Secure API endpoints
-- **Session Management**: NextAuth with database sessions
-- **Role-Based Access**: Admin and voter roles enforced at middleware level
+- **Session Management**: NextAuth sessions for authenticated application routes
+- **Role-Based Access**: Admin and voter roles checked in pages, actions, and APIs
 - **Vote Uniqueness**: Database constraint prevents duplicate voting
 - **Protected Routes**: Middleware guards all sensitive pages
 - **Input Validation**: Zod schemas validate all user inputs
@@ -231,6 +244,8 @@ After seeding, you can login with:
 - `email`: Unique email (login credential)
 - `password`: Hashed password
 - `role`: "voter" or "admin"
+- `faceStatus`: "pending", "verified", or "rejected"
+- `faceProfile`: Optional one-time face descriptor submission
 - `votes`: Relation to votes cast
 
 ### Election Model
@@ -251,7 +266,6 @@ After seeding, you can login with:
 - `description`: Bio or platform
 - `imageUrl`: Optional photo URL
 - `electionId`: Foreign key to election
-- `votesCount`: Cached vote count
 - `votes`: Relation to votes received
 
 ### Vote Model

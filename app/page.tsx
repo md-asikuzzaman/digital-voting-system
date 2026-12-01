@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import {
   Card,
@@ -20,7 +19,6 @@ import {
   Clock3,
 } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import Screen from "@/components/Screen";
 
 export default async function HomePage() {
   const session = await auth();
@@ -41,13 +39,12 @@ export default async function HomePage() {
   const liveElections = elections
     .map((election) => ({
       ...election,
-      effectiveStatus: getElectionStatus(election.startDate, election.endDate),
+      effectiveStatus: election.status,
     }))
     .filter((election) => election.effectiveStatus !== "finished");
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50">
-      <Screen />
       <section className="relative overflow-hidden border-b border-emerald-100">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.16),transparent_30%)]" />
         <div className="container relative mx-auto px-4 py-20 lg:py-24">
@@ -61,9 +58,9 @@ export default async function HomePage() {
                 Digital Voting System
               </h1>
               <p className="mt-6 text-lg leading-8 text-gray-600 md:text-xl">
-                A clean, secure election flow for students and administrators.
-                Verify by code, vote once, and follow every election with live
-                status and transparent results.
+                A straightforward election platform for voters and
+                administrators. Complete a face scan from your profile, receive
+                admin approval, vote once, and follow election results.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 {session ? (
@@ -104,10 +101,10 @@ export default async function HomePage() {
                 <div className="rounded-2xl border border-emerald-100 bg-white/80 p-4 shadow-sm backdrop-blur">
                   <Shield className="h-5 w-5 text-emerald-700" />
                   <p className="mt-3 text-sm font-semibold text-gray-950">
-                    Verified voting
+                    Face verification
                   </p>
                   <p className="mt-1 text-sm text-gray-600">
-                    Email code protection for every ballot.
+                    One-time face scan with administrator review.
                   </p>
                 </div>
                 <div className="rounded-2xl border border-emerald-100 bg-white/80 p-4 shadow-sm backdrop-blur">
@@ -203,8 +200,8 @@ export default async function HomePage() {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
-                  End-to-end encryption and secure authentication protect your
-                  vote
+                  Role-based access and server-side checks protect voting
+                  actions.
                 </p>
               </CardContent>
             </Card>
@@ -330,7 +327,8 @@ export default async function HomePage() {
                   Ready to Make Your Voice Heard?
                 </h2>
                 <p className="text-lg mb-8 opacity-90">
-                  Join thousands of voters using our secure platform
+                  Create an account to explore elections and complete your
+                  voter profile.
                 </p>
                 <div className="flex gap-4 justify-center">
                   <Link href="/auth/register">

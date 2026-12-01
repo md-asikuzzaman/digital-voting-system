@@ -110,8 +110,8 @@ export default async function Home() {
                   Secure & Safe
                 </CardTitle>
                 <CardDescription className="text-gray-600">
-                  Military-grade encryption and industry-standard security
-                  protocols protect every vote
+                  Authenticated sessions and role checks protect account and
+                  voting actions.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -123,8 +123,8 @@ export default async function Home() {
                   End-to-End Verified
                 </CardTitle>
                 <CardDescription className="text-gray-600">
-                  Complete vote verification and real-time transparency
-                  throughout the process
+                  Face submissions are reviewed by an administrator before
+                  voters can participate.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -134,8 +134,8 @@ export default async function Home() {
                 <Zap className="h-12 w-12 text-teal-600 mb-4" />
                 <CardTitle className="text-teal-900">Fast & Reliable</CardTitle>
                 <CardDescription className="text-gray-600">
-                  Lightning-fast processing with 99.9% uptime guarantee for
-                  uninterrupted voting
+                  Clear election details make it easy to understand when voting
+                  is open.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -147,8 +147,8 @@ export default async function Home() {
                   One Vote Per Person
                 </CardTitle>
                 <CardDescription className="text-gray-600">
-                  Guaranteed uniqueness with verified email authentication for
-                  fair elections
+                  Database-enforced one-vote-per-election limits support fair
+                  elections.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -202,8 +202,8 @@ export default async function Home() {
                 Verify & Vote
               </h3>
               <p className="text-gray-600 leading-relaxed">
-                Receive a verification code via email, verify your identity, and
-                submit your secure vote
+                Submit a face scan from your profile for administrator review,
+                then cast your vote
               </p>
             </div>
           </div>
@@ -215,20 +215,22 @@ export default async function Home() {
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
               <div className="text-4xl font-bold text-emerald-700 mb-2">
-                100%
+                1
               </div>
-              <p className="text-gray-700 font-semibold">Secure & Encrypted</p>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl font-bold text-green-700 mb-2">24/7</div>
               <p className="text-gray-700 font-semibold">
-                Monitoring & Support
+                Face submission per user
               </p>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold text-teal-700 mb-2">∞</div>
+              <div className="text-4xl font-bold text-green-700 mb-2">1</div>
               <p className="text-gray-700 font-semibold">
-                Scalable Infrastructure
+                Vote per election
+              </p>
+            </div>
+            <div className="text-center">
+              <div className="text-4xl font-bold text-teal-700 mb-2">Admin</div>
+              <p className="text-gray-700 font-semibold">
+                Verification review
               </p>
             </div>
           </div>
@@ -244,8 +246,8 @@ export default async function Home() {
             Ready to Make Your Voice Heard?
           </h2>
           <p className="text-xl mb-10 text-emerald-50 max-w-2xl mx-auto">
-            Join thousands of voters who trust our secure, transparent, and
-            accessible platform
+            Register, complete verification, and participate when an election
+            is open.
           </p>
           <div className="flex gap-4 justify-center flex-wrap">
             <Link href="/auth/register">

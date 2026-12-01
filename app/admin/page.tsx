@@ -1,5 +1,4 @@
 import { auth } from "@/lib/auth";
-import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import {
@@ -24,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { BarChart3, CheckCircle2, Clock3, ListChecks } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -47,7 +47,7 @@ export default async function AdminPage() {
 
   const liveElections = elections.map((election) => ({
     ...election,
-    effectiveStatus: getElectionStatus(election.startDate, election.endDate),
+    effectiveStatus: election.status,
   }));
 
   const totalVotes = liveElections.reduce(
@@ -60,6 +60,12 @@ export default async function AdminPage() {
   const upcomingElections = liveElections.filter(
     (election) => election.effectiveStatus === "upcoming",
   ).length;
+  const pendingFaceReviews = await prisma.user.count({
+    where: {
+      faceStatus: "pending",
+      faceProfile: { isNot: null },
+    },
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50">
@@ -94,6 +100,22 @@ export default async function AdminPage() {
       </div>
 
       <div className="container mx-auto px-4 py-8">
+        <Link href="/admin/verification">
+          <Card className="mb-6 border-emerald-100 transition-shadow hover:shadow-md">
+            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-gray-950">
+                  Face verification review
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Review voter submissions and manage approval status.
+                </p>
+              </div>
+              <Badge>{pendingFaceReviews} pending</Badge>
+            </CardContent>
+          </Card>
+        </Link>
+
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 mb-8">
           <StatsCard
             title="Total Elections"
@@ -130,8 +152,7 @@ export default async function AdminPage() {
             <CardHeader className="border-b border-emerald-50 bg-emerald-50/40">
               <CardTitle className="text-2xl">Elections Overview</CardTitle>
               <CardDescription>
-                Live status is derived from election dates to keep the view in
-                sync with time.
+                Review election status, participation, and key management actions.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
