@@ -68,7 +68,7 @@ export function AppSidebar() {
   const { data: session } = useSession();
 
   return (
-    <Sidebar>
+    <Sidebar className="md:top-14 md:h-[calc(100svh-3.5rem)]">
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="px-2 text-xs font-medium uppercase tracking-wide text-sidebar-foreground/60">

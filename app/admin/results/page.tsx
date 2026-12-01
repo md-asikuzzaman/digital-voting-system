@@ -8,9 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
 import Image from "next/image";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -61,9 +59,6 @@ export default async function AdminResultsPage() {
             <p className="mb-3 text-sm text-muted-foreground">
               No elections found.
             </p>
-            <Link href="/admin/elections">
-              <Button>Create Election</Button>
-            </Link>
           </CardContent>
         </Card>
       ) : (
@@ -118,11 +113,6 @@ export default async function AdminResultsPage() {
                       <p className="text-sm text-muted-foreground">
                         No candidates registered for this election.
                       </p>
-                      <Link href={`/admin/elections/${election.id}`}>
-                        <Button variant="outline" className="mt-4">
-                          Add Candidates
-                        </Button>
-                      </Link>
                     </div>
                   ) : totalVotes === 0 ? (
                     <div className="py-8 text-center">
@@ -206,21 +196,6 @@ export default async function AdminResultsPage() {
                     </div>
                   )}
 
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Link
-                      href={`/admin/elections/${election.id}`}
-                      className="flex-1"
-                    >
-                      <Button variant="outline" className="w-full">
-                        Manage Election
-                      </Button>
-                    </Link>
-                    <Link href={`/results/${election.id}`} className="flex-1">
-                      <Button variant="default" className="w-full">
-                        View Public Results
-                      </Button>
-                    </Link>
-                  </div>
                 </CardContent>
               </Card>
             );
