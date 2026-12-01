@@ -36,6 +36,7 @@ export default async function VoterDashboard() {
       email: true,
       createdAt: true,
       faceStatus: true,
+      faceProfile: { select: { id: true } },
       votes: {
         orderBy: {
           createdAt: "desc",
@@ -175,7 +176,9 @@ export default async function VoterDashboard() {
                       </>
                     ) : (
                       <span className="capitalize">
-                        {voterProfile?.faceStatus || "pending"}
+                        {voterProfile?.faceProfile
+                          ? voterProfile.faceStatus
+                          : "unverified"}
                       </span>
                     )}
                   </p>

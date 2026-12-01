@@ -19,6 +19,7 @@ enum ElectionStatus {
 }
 
 enum FaceVerificationStatus {
+  unverified
   pending
   verified
   rejected
@@ -31,7 +32,7 @@ model User {
   password String
   role     Role   @default(voter)
 
-  faceStatus  FaceVerificationStatus @default(pending)
+  faceStatus  FaceVerificationStatus @default(unverified)
   faceProfile FaceProfile?
   votes       Vote[]
 

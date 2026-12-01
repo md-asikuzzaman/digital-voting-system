@@ -35,6 +35,7 @@ export default async function ProfilePage() {
   if (!user) {
     redirect("/auth/login");
   }
+  const faceStatus = user.faceProfile ? user.faceStatus : "unverified";
 
   return (
     <main className="min-h-[calc(100vh-3.5rem)] bg-muted/30">
@@ -89,14 +90,14 @@ export default async function ProfilePage() {
                 <div className="flex items-center justify-between gap-4 py-2.5">
                   <dt className="text-muted-foreground">Face status</dt>
                   <dd>
-                    {user.faceStatus === "verified" ? (
+                    {faceStatus === "verified" ? (
                       <Badge className="gap-1">
                         <BadgeCheck className="size-3.5" />
                         Verified
                       </Badge>
                     ) : (
                       <Badge variant="secondary" className="capitalize">
-                        {user.faceStatus}
+                        {faceStatus}
                       </Badge>
                     )}
                   </dd>
@@ -116,7 +117,7 @@ export default async function ProfilePage() {
             </CardHeader>
             <CardContent className="px-4 pb-4">
               <FaceVerification
-                status={user.faceStatus}
+                status={faceStatus}
                 hasSubmitted={Boolean(user.faceProfile)}
               />
             </CardContent>

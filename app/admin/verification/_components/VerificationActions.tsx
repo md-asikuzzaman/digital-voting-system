@@ -11,7 +11,7 @@ export function VerificationActions({
   status,
 }: {
   userId: string;
-  status: "pending" | "verified" | "rejected";
+  status: "unverified" | "pending" | "verified" | "rejected";
 }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);

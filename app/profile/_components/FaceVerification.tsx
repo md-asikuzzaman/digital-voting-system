@@ -12,7 +12,7 @@ import { analyzeLivenessFrame, getFaceLandmarker } from "@/lib/liveness-client";
 import { BadgeCheck, Camera, Loader2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 
-type FaceStatus = "pending" | "verified" | "rejected";
+type FaceStatus = "unverified" | "pending" | "verified" | "rejected";
 
 export function FaceVerification({
   status,
@@ -225,7 +225,9 @@ export function FaceVerification({
 
     setScanning(true);
     try {
-      const descriptor = await getFaceEmbedding(video);
+      const descriptor = await getFaceEmbedding(video, {
+        requireSingleFace: true,
+      });
       const result = await submitFaceVerification(descriptor);
 
       if (!result.success) {
@@ -235,7 +237,7 @@ export function FaceVerification({
 
       setSubmitted(true);
       stopCamera();
-      toast.success(result.message);
+      toast.success("Face detected. Your scan was submitted for admin review.");
       router.refresh();
     } catch (error) {
       console.error("Face verification scan failed:", error);

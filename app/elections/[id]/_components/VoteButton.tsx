@@ -247,7 +247,7 @@ export function VoteButton({
       });
       const result = await castVote(candidateId, electionId, descriptor);
       if (result.success) {
-        toast.success(result.message);
+        toast.success("Face verified. Your vote has been cast successfully.");
         stopCamera();
         setDialogOpen(false);
         router.refresh();

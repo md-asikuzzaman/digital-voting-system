@@ -80,7 +80,8 @@ export async function castVote(
     if (!faceMatch.matched) {
       return {
         success: false,
-        error: "Your live face does not match your approved face profile.",
+        error:
+          "Face verification failed: your live face does not match your approved profile. Your vote was not cast.",
       };
     }
 
