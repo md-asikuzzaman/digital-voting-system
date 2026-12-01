@@ -74,12 +74,7 @@ export async function POST(req: Request) {
         description,
         startDate: startParsed,
         endDate: endParsed,
-        status:
-          new Date() < startParsed
-            ? "upcoming"
-            : new Date() > endParsed
-              ? "finished"
-              : "active",
+        status: "upcoming",
       },
       include: { candidates: true },
     });

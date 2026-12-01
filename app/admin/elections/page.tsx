@@ -55,7 +55,8 @@ export default async function AdminElectionsPage() {
         <CardHeader>
           <CardTitle>Create New Election</CardTitle>
           <CardDescription>
-            Set up a new election with title, description, and dates.
+            New elections start as Upcoming so you can prepare the candidate
+            roster before opening voting.
           </CardDescription>
         </CardHeader>
         <CardContent>

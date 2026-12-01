@@ -51,7 +51,14 @@ export default async function ManageElectionPage({
   }
 
   const status = election.status;
-  const canManageCandidates = status === "upcoming";
+  const canManageCandidates =
+    status === "upcoming" && election._count.votes === 0;
+  const candidateManagementMessage =
+    election._count.votes > 0
+      ? "The candidate roster is locked because votes have been cast."
+      : status !== "upcoming"
+        ? "Set the election status to Upcoming before managing candidates."
+        : "Candidates can be managed until voting begins.";
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -105,43 +112,43 @@ export default async function ManageElectionPage({
         </CardContent>
       </Card>
 
-      {/* Add Candidate Form */}
-      {canManageCandidates ? (
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Candidate Management</CardTitle>
-            <CardDescription>
-              Add, edit, or remove candidates before voting starts.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AddCandidateForm electionId={election.id} />
-          </CardContent>
-        </Card>
-      ) : (
-        <Card className="mb-8 border-red-200 bg-red-50/60 dark:border-red-900 dark:bg-red-950/20">
-          <CardHeader>
-            <CardTitle className="text-red-700 dark:text-red-300">
-              Candidate management locked
-            </CardTitle>
-            <CardDescription>
-              Candidates can only be changed while the election is upcoming.
-              Once voting starts, the list is locked to preserve integrity.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      )}
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle>Candidate Management</CardTitle>
+          <CardDescription>{candidateManagementMessage}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AddCandidateForm
+            electionId={election.id}
+            disabled={!canManageCandidates}
+          />
+          {!canManageCandidates && election._count.votes === 0 && (
+            <Link href="/admin/elections">
+              <Button variant="outline" className="mt-4">
+                Manage election status
+              </Button>
+            </Link>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Candidates List */}
       <div>
         <h2 className="text-2xl font-bold mb-4">
           Candidates ({election.candidates.length})
         </h2>
+        {!canManageCandidates && election.candidates.length > 0 && (
+          <p className="mb-4 text-sm text-muted-foreground">
+            {candidateManagementMessage}
+          </p>
+        )}
         {election.candidates.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
               <p className="text-muted-foreground">
-                No candidates added yet. Add your first candidate above!
+                {canManageCandidates
+                  ? "No candidates yet. Add the first candidate using the form above."
+                  : "No candidates have been added to this election."}
               </p>
             </CardContent>
           </Card>

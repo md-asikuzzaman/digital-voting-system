@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
@@ -28,6 +27,7 @@ export async function POST(req: Request) {
     // Ensure election exists
     const election = await prisma.election.findUnique({
       where: { id: electionId },
+      include: { _count: { select: { votes: true } } },
     });
     if (!election)
       return NextResponse.json(
@@ -35,12 +35,9 @@ export async function POST(req: Request) {
         { status: 404 },
       );
 
-    if (
-      election.status !== "upcoming" ||
-      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
-    ) {
+    if (election.status !== "upcoming" || election._count.votes > 0) {
       return NextResponse.json(
-        { error: "Candidates can only be added before the election starts" },
+        { error: "Candidates can only be added before voting begins." },
         { status: 400 },
       );
     }

@@ -1,7 +1,6 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { getElectionStatus } from "@/lib/election";
 import { prisma } from "@/lib/prisma";
 import cloudinary from "@/lib/cloudinary";
 import { revalidatePath } from "next/cache";
@@ -49,6 +48,7 @@ export async function createCandidate(formData: {
     // Check if election exists
     const election = await prisma.election.findUnique({
       where: { id: electionId },
+      include: { _count: { select: { votes: true } } },
     });
 
     if (!election) {
@@ -58,13 +58,10 @@ export async function createCandidate(formData: {
       };
     }
 
-    if (
-      election.status !== "upcoming" ||
-      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
-    ) {
+    if (election.status !== "upcoming" || election._count.votes > 0) {
       return {
         success: false,
-        error: "Candidates can only be managed before the election starts",
+        error: "Candidates can only be managed before voting begins.",
       };
     }
 
@@ -125,16 +122,17 @@ export async function updateCandidate(
 
     const election = await prisma.election.findUnique({
       where: { id: candidate.electionId },
+      include: { _count: { select: { votes: true } } },
     });
 
     if (
       !election ||
       election.status !== "upcoming" ||
-      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
+      election._count.votes > 0
     ) {
       return {
         success: false,
-        error: "Candidates can only be edited before the election starts",
+        error: "Candidates can only be edited before voting begins.",
       };
     }
 
@@ -181,16 +179,17 @@ export async function deleteCandidate(candidateId: string) {
 
     const election = await prisma.election.findUnique({
       where: { id: candidate.electionId },
+      include: { _count: { select: { votes: true } } },
     });
 
     if (
       !election ||
       election.status !== "upcoming" ||
-      getElectionStatus(election.startDate, election.endDate) !== "upcoming"
+      election._count.votes > 0
     ) {
       return {
         success: false,
-        error: "Candidates can only be removed before the election starts",
+        error: "Candidates can only be removed before voting begins.",
       };
     }
 

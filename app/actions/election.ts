@@ -71,23 +71,14 @@ export async function createElection(formData: {
       };
     }
 
-    // Determine initial status based on dates
-    const now = new Date();
-    let status: "upcoming" | "active" | "finished" = "upcoming";
-    if (now >= start && now <= end) {
-      status = "active";
-    } else if (now > end) {
-      status = "finished";
-    }
-
-    // Create election
+    // Keep new elections closed while the administrator prepares the roster.
     const election = await prisma.election.create({
       data: {
         title,
         description: description || "",
         startDate: start,
         endDate: end,
-        status,
+        status: "upcoming",
       },
     });
 
